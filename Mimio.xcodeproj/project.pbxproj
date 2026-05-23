@@ -12,13 +12,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		956522A02F622148000E5C4B /* MyTerms.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MyTerms.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		956522A02F622148000E5C4B /* Mimio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mimio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		956522A22F622148000E5C4B /* MyTerms */ = {
+		956522A22F622148000E5C4B /* Mimio */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = MyTerms;
+			path = Mimio;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -39,7 +39,7 @@
 		956522972F622148000E5C4B = {
 			isa = PBXGroup;
 			children = (
-				956522A22F622148000E5C4B /* MyTerms */,
+				956522A22F622148000E5C4B /* Mimio */,
 				956522A12F622148000E5C4B /* Products */,
 			);
 			sourceTree = "<group>";
@@ -47,7 +47,7 @@
 		956522A12F622148000E5C4B /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				956522A02F622148000E5C4B /* MyTerms.app */,
+				956522A02F622148000E5C4B /* Mimio.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -55,9 +55,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		9565229F2F622148000E5C4B /* MyTerms */ = {
+		9565229F2F622148000E5C4B /* Mimio */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 956522AD2F622149000E5C4B /* Build configuration list for PBXNativeTarget "MyTerms" */;
+			buildConfigurationList = 956522AD2F622149000E5C4B /* Build configuration list for PBXNativeTarget "Mimio" */;
 			buildPhases = (
 				9565229C2F622148000E5C4B /* Sources */,
 				9565229D2F622148000E5C4B /* Frameworks */,
@@ -68,15 +68,15 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				956522A22F622148000E5C4B /* MyTerms */,
+				956522A22F622148000E5C4B /* Mimio */,
 			);
-			name = MyTerms;
+			name = Mimio;
 			packageProductDependencies = (
 				956522B32F62241B000E5C4B /* SwiftTerm */,
 				956522B82F6226A6000E5C4B /* Citadel */,
 			);
-			productName = MyTerms;
-			productReference = 956522A02F622148000E5C4B /* MyTerms.app */;
+			productName = Mimio;
+			productReference = 956522A02F622148000E5C4B /* Mimio.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -94,7 +94,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 9565229B2F622148000E5C4B /* Build configuration list for PBXProject "MyTerms" */;
+			buildConfigurationList = 9565229B2F622148000E5C4B /* Build configuration list for PBXProject "Mimio" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -112,7 +112,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				9565229F2F622148000E5C4B /* MyTerms */,
+				9565229F2F622148000E5C4B /* Mimio */,
 			);
 		};
 /* End PBXProject section */
@@ -267,6 +267,7 @@
 				DEVELOPMENT_TEAM = 7444SGPF6S;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Mimio needs your microphone to record your voice.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -277,7 +278,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = tech.codebuddy.MyTerms;
+				PRODUCT_BUNDLE_IDENTIFIER = tech.codebuddy.Mimio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -299,6 +300,7 @@
 				DEVELOPMENT_TEAM = 7444SGPF6S;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Mimio needs your microphone to record your voice.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -309,7 +311,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = tech.codebuddy.MyTerms;
+				PRODUCT_BUNDLE_IDENTIFIER = tech.codebuddy.Mimio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -324,7 +326,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		9565229B2F622148000E5C4B /* Build configuration list for PBXProject "MyTerms" */ = {
+		9565229B2F622148000E5C4B /* Build configuration list for PBXProject "Mimio" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				956522AB2F622149000E5C4B /* Debug */,
@@ -333,7 +335,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		956522AD2F622149000E5C4B /* Build configuration list for PBXNativeTarget "MyTerms" */ = {
+		956522AD2F622149000E5C4B /* Build configuration list for PBXNativeTarget "Mimio" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				956522AE2F622149000E5C4B /* Debug */,

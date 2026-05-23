@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="#080d14" rx="180"/>
+  
+  <!-- Letter m - left -->
+  <text x="80" y="680" font-family="Arial Rounded MT Bold, Arial" 
+        font-size="520" font-weight="900" fill="#f1f5f9">m</text>
+  
+  <!-- Mime figure as the i -->
+  <!-- Body - striped shirt -->
+  <rect x="480" y="380" width="64" height="80" fill="#f1f5f9" rx="4"/>
+  <rect x="480" y="395" width="64" height="12" fill="#080d14"/>
+  <rect x="480" y="420" width="64" height="12" fill="#080d14"/>
+  <rect x="480" y="445" width="64" height="12" fill="#080d14"/>
+  
+  <!-- Legs -->
+  <rect x="490" y="458" width="20" height="60" fill="#080d14" rx="4"/>
+  <rect x="514" y="458" width="20" height="60" fill="#080d14" rx="4"/>
+  
+  <!-- Head -->
+  <circle cx="512" cy="340" r="44" fill="#f1f5f9"/>
+  
+  <!-- Beret -->
+  <ellipse cx="512" cy="302" rx="48" ry="14" fill="#080d14"/>
+  <ellipse cx="512" cy="298" rx="38" ry="22" fill="#080d14"/>
+  <circle cx="538" cy="294" r="6" fill="#080d14"/>
+  
+  <!-- Face - listening pose, hand to ear -->
+  <circle cx="500" cy="340" r="4" fill="#080d14"/>
+  <circle cx="524" cy="340" r="4" fill="#080d14"/>
+  <path d="M 500 358 Q 512 365 524 358" stroke="#080d14" stroke-width="3" fill="none"/>
+  
+  <!-- Hand cupped to ear -->
+  <path d="M 544 370 Q 570 350 560 330 Q 550 315 540 325" 
+        stroke="#f1f5f9" stroke-width="8" fill="none" stroke-linecap="round"/>
+  
+  <!-- Letter mio - right -->
+  <text x="546" y="680" font-family="Arial Rounded MT Bold, Arial" 
+        font-size="520" font-weight="900" fill="#f1f5f9">mio</text>
+</svg>
