@@ -649,7 +649,7 @@ async function startRec() {
     recChunks=[]; mediaRec=new MediaRecorder(stream);
     mediaRec.ondataavailable=e=>{if(e.data.size>0)recChunks.push(e.data);};
     mediaRec.start(); setPhase('recording');
-    if(audioEl){audioEl.currentTime=0;audioEl.volume=0;audioEl.play().catch(()=>{});}
+    // Don't play source audio during recording — it muddies the mic
   } catch(e){alert('Microphone access required');}
 }
 function restartRec(){if(mediaRec){mediaRec.stop();mediaRec=null;}recChunks=[];startRec();}
