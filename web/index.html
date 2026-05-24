@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Archive</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111;
+    --accent: #e8ff3c;
+    --text: #f0f0f0;
+    --muted: #444;
+    --radius: 12px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    height: 100dvh;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  /* GRID VIEW */
+  #grid-view {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #header {
+    padding: 20px 16px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  #header h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  #video-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  #pinch-hint {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 16px 10px;
+    font-family: 'Space Mono', monospace;
+    flex-shrink: 0;
+  }
+
+  #grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px;
+    display: grid;
+    gap: 3px;
+    grid-template-columns: repeat(var(--cols, 3), 1fr);
+    align-content: start;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  #grid::-webkit-scrollbar { display: none; }
+
+  .thumb-item {
+    position: relative;
+    aspect-ratio: 9/16;
+    background: var(--surface);
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .thumb-item:active { transform: scale(0.96); }
+
+  .thumb-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumb-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .thumb-loading::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--muted);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .thumb-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px 6px 6px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  /* FULLSCREEN VIEW */
+  #fullscreen-view {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 100;
+    touch-action: none;
+  }
+
+  #fullscreen-view.active { display: flex; flex-direction: column; }
+
+  #video-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .video-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .video-slide video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Loading overlay on video */
+  .video-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: #000;
+  }
+
+  .video-loading img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+    inset: 0;
+    opacity: 0.3;
+    filter: blur(8px);
+  }
+
+  .progress-bar-wrap {
+    position: relative;
+    z-index: 2;
+    width: 60%;
+    height: 3px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .loading-label {
+    position: relative;
+    z-index: 2;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.1em;
+  }
+
+  /* Top bar in fullscreen */
+  #fs-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(rgba(0,0,0,0.6), transparent);
+  }
+
+  #back-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+  }
+
+  #fs-info {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    text-align: right;
+  }
+
+  /* Swipe hint */
+  #swipe-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    animation: fadeout 3s forwards 2s;
+  }
+
+  @keyframes fadeout { to { opacity: 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Empty state */
+  #empty {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    gap: 12px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<!-- GRID -->
+<div id="grid-view">
+  <div id="header">
+    <h1>⬡ Archive</h1>
+    <span id="video-count">loading...</span>
+  </div>
+  <div id="pinch-hint">pinch to resize grid</div>
+  <div id="grid"></div>
+  <div id="empty">no videos found</div>
+</div>
+
+<!-- FULLSCREEN -->
+<div id="fullscreen-view">
+  <div id="fs-bar">
+    <button id="back-btn">←</button>
+    <div id="fs-info"></div>
+  </div>
+  <div id="video-container"></div>
+  <div id="swipe-hint">swipe up for next · swipe down for previous</div>
+</div>
+
+<script>
+let videos = [];
+let currentIndex = 0;
+let cols = 3;
+let startPinchDist = null;
+let startCols = 3;
+
+// Touch swipe state
+let touchStartY = 0;
+let touchStartX = 0;
+let isDragging = false;
+let currentOffset = 0;
+
+const grid = document.getElementById('grid');
+const gridView = document.getElementById('grid-view');
+const fsView = document.getElementById('fullscreen-view');
+const fsInfo = document.getElementById('fs-info');
+const videoContainer = document.getElementById('video-container');
+
+// Load videos
+async function loadVideos() {
+  const res = await fetch('/api/videos');
+  videos = await res.json();
+  document.getElementById('video-count').textContent = `${videos.length} videos`;
+  if (!videos.length) {
+    document.getElementById('empty').style.display = 'flex';
+    return;
+  }
+  renderGrid();
+}
+
+function renderGrid() {
+  grid.style.setProperty('--cols', cols);
+  grid.innerHTML = '';
+  videos.forEach((v, i) => {
+    const item = document.createElement('div');
+    item.className = 'thumb-item';
+    item.innerHTML = `
+      <div class="thumb-loading"></div>
+      <img src="${v.thumb}" loading="lazy" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'">
+      <div class="thumb-overlay">${formatSize(v.size)}</div>
+    `;
+    item.addEventListener('click', () => openFullscreen(i));
+    grid.appendChild(item);
+  });
+}
+
+function formatSize(bytes) {
+  if (bytes > 1e9) return (bytes/1e9).toFixed(1) + 'GB';
+  if (bytes > 1e6) return (bytes/1e6).toFixed(0) + 'MB';
+  return (bytes/1e3).toFixed(0) + 'KB';
+}
+
+// Pinch to resize grid
+grid.addEventListener('touchstart', e => {
+  if (e.touches.length === 2) {
+    startPinchDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    startCols = cols;
+  }
+}, { passive: true });
+
+grid.addEventListener('touchmove', e => {
+  if (e.touches.length === 2 && startPinchDist) {
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    const ratio = startPinchDist / dist;
+    let newCols = Math.round(startCols * ratio);
+    newCols = Math.max(1, Math.min(5, newCols));
+    if (newCols !== cols) {
+      cols = newCols;
+      grid.style.setProperty('--cols', cols);
+    }
+  }
+}, { passive: true });
+
+grid.addEventListener('touchend', () => { startPinchDist = null; }, { passive: true });
+
+// Fullscreen
+function openFullscreen(index) {
+  currentIndex = index;
+  fsView.classList.add('active');
+  document.getElementById('swipe-hint').style.opacity = '1';
+  document.getElementById('swipe-hint').style.animation = 'fadeout 3s forwards 2s';
+  renderVideoSlide(index);
+  setupSwipe();
+}
+
+function closeFullscreen() {
+  fsView.classList.remove('active');
+  videoContainer.innerHTML = '';
+  // Remove swipe listeners
+  fsView.removeEventListener('touchstart', onTouchStart);
+  fsView.removeEventListener('touchmove', onTouchMove);
+  fsView.removeEventListener('touchend', onTouchEnd);
+}
+
+document.getElementById('back-btn').addEventListener('click', closeFullscreen);
+
+function renderVideoSlide(index) {
+  const v = videos[index];
+  fsInfo.textContent = `${index + 1} / ${videos.length}`;
+  
+  videoContainer.innerHTML = '';
+  
+  const slide = document.createElement('div');
+  slide.className = 'video-slide';
+  
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'video-loading';
+  loadingDiv.innerHTML = `
+    <img src="${v.thumb}" alt="">
+    <div class="loading-label">loading</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="pbar"></div></div>
+  `;
+  
+  const video = document.createElement('video');
+  video.controls = true;
+  video.playsinline = true;
+  video.preload = 'auto';
+  video.style.opacity = '0';
+  video.style.transition = 'opacity 0.3s';
+  
+  slide.appendChild(loadingDiv);
+  slide.appendChild(video);
+  videoContainer.appendChild(slide);
+  
+  // Animate progress bar while loading
+  let progress = 0;
+  const pbar = document.getElementById('pbar');
+  const interval = setInterval(() => {
+    progress = Math.min(progress + Math.random() * 8, 85);
+    if (pbar) pbar.style.width = progress + '%';
+  }, 200);
+  
+  video.addEventListener('canplay', () => {
+    clearInterval(interval);
+    if (pbar) pbar.style.width = '100%';
+    setTimeout(() => {
+      loadingDiv.style.display = 'none';
+      video.style.opacity = '1';
+      video.play();
+    }, 200);
+  });
+  
+  video.src = `/video/${v.name}`;
+  
+  // Preload next
+  if (index + 1 < videos.length) {
+    const preload = document.createElement('video');
+    preload.preload = 'metadata';
+    preload.src = `/video/${videos[index + 1].name}`;
+  }
+}
+
+// Swipe up/down
+let onTouchStart, onTouchMove, onTouchEnd;
+
+function setupSwipe() {
+  fsView.removeEventListener('touchstart', onTouchStart);
+  fsView.removeEventListener('touchmove', onTouchMove);
+  fsView.removeEventListener('touchend', onTouchEnd);
+
+  onTouchStart = e => {
+    if (e.target.closest('video')) return;
+    touchStartY = e.touches[0].clientY;
+    isDragging = true;
+  };
+
+  onTouchMove = e => {
+    if (!isDragging) return;
+    if (e.target.closest('video')) return;
+    e.preventDefault();
+  };
+
+  onTouchEnd = e => {
+    if (!isDragging) return;
+    isDragging = false;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (dy < -60 && currentIndex < videos.length - 1) {
+      currentIndex++;
+      renderVideoSlide(currentIndex);
+    } else if (dy > 60 && currentIndex > 0) {
+      currentIndex--;
+      renderVideoSlide(currentIndex);
+    }
+  };
+
+  fsView.addEventListener('touchstart', onTouchStart, { passive: true });
+  fsView.addEventListener('touchmove', onTouchMove, { passive: false });
+  fsView.addEventListener('touchend', onTouchEnd, { passive: true });
+}
+
+loadVideos();
+</script>
+</body>
+</html>
