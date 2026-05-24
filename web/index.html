@@ -471,8 +471,8 @@ async function doAuth(){
 
 function doLogout(){
   token='';localStorage.removeItem('mimio_token');
-  allSentences=[];currentLevel=1;setPhase('idle');
-  show('auth');
+  localStorage.removeItem('mimio_onboarded');
+  window.location.reload();
 }
 
 // ── LOGO REVEAL ── 
