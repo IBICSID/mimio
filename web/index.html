@@ -8,811 +8,411 @@
 <meta name="theme-color" content="#0A0F1E">
 <title>MIMIO — hear yourself, clearer</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  
-  :root {
-    --navy: #0A0F1E;
-    --surface: #0d1421;
-    --border: #1a2535;
-    --gold: #C9A44C;
-    --stone: #C4A882;
-    --walnut: #2C1A0E;
-    --orange: #FF9500;
-    --blue: #3D8EF0;
-    --blue-light: #7EB8F7;
-    --green: #34C759;
-    --red: #ef4444;
-    --muted: #475569;
-    --white: #ffffff;
-  }
-
-  html, body { 
-    height: 100%; 
-    background: var(--navy); 
-    color: var(--white);
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
-    overflow: hidden;
-  }
-
-  #app { height: 100vh; display: flex; flex-direction: column; }
-
-  /* ── SCREENS ── */
-  .screen { 
-    position: absolute; inset: 0; 
-    display: flex; flex-direction: column;
-    transition: opacity 0.4s ease;
-  }
-  .screen.hidden { opacity: 0; pointer-events: none; }
-
-  /* ── LANDING / DOOR ── */
-  #landing {
-    background: var(--navy);
-    overflow: hidden;
-  }
-
-  .mountain-bg {
-    position: absolute; inset: 0;
-    background-image: url('https://dev.cubecast.app/mountain_door.jpg');
-    background-size: cover;
-    background-position: center;
-  }
-
-  .mountain-overlay {
-    position: absolute; inset: 0;
-    background: rgba(0,0,0,0.4);
-  }
-
-  .door-container {
-    position: absolute; inset: 0;
-    display: flex;
-    overflow: hidden;
-  }
-
-  .door-left, .door-right {
-    width: 50%;
-    height: 100%;
-    background-size: cover;
-    background-position: center;
-    transition: transform 1.8s cubic-bezier(0.4, 0, 0.2, 1);
-    flex-shrink: 0;
-  }
-
-  .door-left { 
-    background-image: url('https://dev.cubecast.app/door_left.jpg');
-    background-position: right center;
-    transform-origin: left center;
-  }
-
-  .door-right { 
-    background-image: url('https://dev.cubecast.app/door_right.jpg');
-    background-position: left center;
-    transform-origin: right center;
-  }
-
-  .doors-open .door-left { transform: translateX(-100%); }
-  .doors-open .door-right { transform: translateX(100%); }
-
-  .landing-wordmark {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-    opacity: 0;
-    transition: opacity 1.2s ease;
-    z-index: 5;
-    pointer-events: none;
-  }
-  .landing-wordmark.visible { opacity: 1; }
-
-  .landing-wordmark h1 {
-    font-size: 52px;
-    font-weight: 900;
-    letter-spacing: 10px;
-    color: white;
-    text-shadow: 0 0 40px rgba(201, 164, 76, 0.6);
-    margin-bottom: 12px;
-  }
-
-  .landing-wordmark p {
-    font-size: 14px;
-    font-weight: 300;
-    letter-spacing: 3px;
-    color: rgba(196, 168, 130, 0.8);
-  }
-
-  .start-btn-wrap {
-    position: absolute;
-    bottom: 60px; left: 40px; right: 40px;
-    opacity: 0;
-    transition: opacity 0.8s ease;
-    z-index: 10;
-  }
-  .start-btn-wrap.visible { opacity: 1; }
-
-  .start-btn {
-    width: 100%;
-    padding: 18px;
-    background: transparent;
-    border: 1.5px solid var(--gold);
-    border-radius: 50px;
-    color: white;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    cursor: pointer;
-    font-family: 'SF Mono', monospace;
-  }
-
-  /* ── AUTH ── */
-  #auth {
-    background: linear-gradient(180deg, #0A0A1A 0%, #0D1B2A 100%);
-    justify-content: center;
-    padding: 40px 28px;
-  }
-
-  .auth-logo {
-    text-align: center;
-    margin-bottom: 48px;
-  }
-  .auth-logo h1 { font-size: 32px; font-weight: 900; color: var(--orange); letter-spacing: 6px; }
-  .auth-logo p { font-size: 11px; color: var(--blue-light); letter-spacing: 2px; margin-top: 4px; }
-
-  .auth-tabs { display: flex; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
-  .auth-tab {
-    flex: 1; padding: 12px; text-align: center;
-    font-size: 12px; font-weight: 700; letter-spacing: 2px;
-    color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
-    transition: all 0.2s;
-  }
-  .auth-tab.active { color: var(--orange); border-bottom-color: var(--orange); }
-
-  .auth-form { display: flex; flex-direction: column; gap: 14px; }
-
-  .input-field {
-    padding: 14px 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    color: white;
-    font-size: 15px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .input-field:focus { border-color: var(--blue); }
-  .input-field::placeholder { color: var(--muted); }
-
-  select.input-field { appearance: none; }
-
-  .submit-btn {
-    padding: 16px;
-    background: var(--orange);
-    border: none;
-    border-radius: 12px;
-    color: white;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 8px;
-    letter-spacing: 1px;
-  }
-
-  .auth-error { 
-    color: var(--red); font-size: 13px; text-align: center; 
-    min-height: 20px;
-  }
-
-  /* ── MAIN PRACTICE ── */
-  #practice {
-    background: linear-gradient(180deg, #0A0A1A 0%, #0D1B2A 100%);
-  }
-
-  /* Header */
-  .header {
-    display: flex; align-items: center;
-    padding: 14px 20px;
-    background: var(--surface);
-    border-bottom: 1.5px solid;
-    border-image: linear-gradient(90deg, var(--blue), var(--orange)) 1;
-    gap: 10px;
-    flex-shrink: 0;
-  }
-
-  .header-brand { flex: 1; }
-  .header-brand h1 { font-size: 20px; font-weight: 900; color: var(--orange); letter-spacing: 4px; }
-  .header-brand p { font-size: 10px; color: var(--blue-light); letter-spacing: 1px; }
-
-  .lang-select {
-    padding: 6px 10px;
-    background: var(--surface);
-    border: 1px solid rgba(255,149,0,0.45);
-    border-radius: 12px;
-    color: var(--orange);
-    font-size: 11px; font-weight: 700; letter-spacing: 1px;
-    cursor: pointer;
-    font-family: 'SF Mono', monospace;
-  }
-
-  .lvl-badge {
-    background: linear-gradient(180deg, var(--blue), #2D6FD4);
-    border-radius: 8px;
-    padding: 5px 10px;
-    text-align: center;
-    box-shadow: 0 0 8px rgba(0,0,255,0.5);
-  }
-  .lvl-badge .lvl-label { font-size: 7px; font-weight: 700; letter-spacing: 1px; }
-  .lvl-badge .lvl-num { font-size: 14px; font-weight: 700; font-family: 'SF Mono', monospace; }
-
-  .scripts-btn {
-    padding: 7px 12px;
-    background: var(--surface);
-    border: 1px solid var(--orange);
-    border-radius: 16px;
-    color: white;
-    font-size: 11px;
-    cursor: pointer;
-    font-family: 'SF Mono', monospace;
-  }
-
-  .logout-btn {
-    background: none; border: none;
-    color: var(--muted); font-size: 10px;
-    letter-spacing: 1px; cursor: pointer;
-    font-family: 'SF Mono', monospace;
-  }
-
-  /* Script area */
-  .script-area {
-    flex: 1; overflow-y: auto;
-    padding: 20px;
-    display: flex; flex-direction: column;
-  }
-
-  .empty-state {
-    flex: 1; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 14px; color: var(--muted);
-  }
-  .empty-state svg { opacity: 0.3; }
-  .empty-state p { font-size: 11px; font-weight: 700; letter-spacing: 3px; }
-
-  .sentence-card {
-    background: linear-gradient(135deg, rgba(26,26,62,0.8), rgba(13,27,42,0.6));
-    border: 1.5px solid var(--blue);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 14px;
-    position: relative;
-    box-shadow: 0 6px 12px rgba(0,0,0,0.4);
-    overflow: hidden;
-  }
-
-  .sentence-card::before {
-    content: '';
-    position: absolute; left: 0; top: 0; bottom: 0;
-    width: 4px;
-    background: var(--orange);
-    border-radius: 12px 0 0 12px;
-  }
-
-  .sentence-text {
-    font-size: 22px; font-weight: 700;
-    color: white; line-height: 1.4;
-    font-family: 'SF Mono', monospace;
-    margin-bottom: 10px;
-    padding-left: 8px;
-  }
-
-  .sentence-translation {
-    display: flex; gap: 10px; align-items: flex-start;
-    padding-left: 8px;
-  }
-  .translation-bar { width: 4px; background: var(--blue); border-radius: 2px; flex-shrink: 0; margin-top: 2px; }
-  .translation-text { font-size: 15px; color: var(--blue-light); line-height: 1.4; font-family: 'SF Mono', monospace; }
-
-  /* Bottom controls */
-  .bottom-controls {
-    padding: 20px 20px 36px;
-    display: flex; flex-direction: column;
-    align-items: center; gap: 14px;
-    flex-shrink: 0;
-    min-height: 180px;
-  }
-
-  .phase-label {
-    font-size: 9px; font-weight: 700; letter-spacing: 3px;
-    font-family: 'SF Mono', monospace;
-  }
-
-  /* Buttons */
-  .circle-btn {
-    width: 72px; height: 72px;
-    border-radius: 50%;
-    border: 3px solid var(--orange);
-    background: rgba(255,149,0,0.1);
-    color: var(--orange);
-    font-size: 26px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 14px rgba(255,149,0,0.45);
-    transition: all 0.2s;
-    position: relative;
-  }
-
-  .circle-btn.green {
-    border-color: var(--green);
-    background: rgba(52,199,89,0.1);
-    color: var(--green);
-    box-shadow: 0 0 16px rgba(52,199,89,0.5);
-    animation: pulse 1.1s ease-in-out infinite;
-  }
-
-  .circle-btn.red {
-    border-color: var(--red);
-    background: rgba(239,68,68,0.1);
-    color: var(--red);
-    box-shadow: 0 0 14px rgba(239,68,68,0.3);
-    animation: pulse-red 0.72s ease-in-out infinite;
-    width: 78px; height: 78px;
-  }
-
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 16px rgba(52,199,89,0.5); }
-    50% { transform: scale(1.05); box-shadow: 0 0 24px rgba(52,199,89,0.7); }
-  }
-
-  @keyframes pulse-red {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-  }
-
-  .speaker-pulse {
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
-  }
-
-  .speaker-icon {
-    font-size: 38px;
-    animation: speaker-pulse 1.3s ease-in-out infinite;
-  }
-
-  @keyframes speaker-pulse {
-    0%, 100% { transform: scale(0.88); opacity: 0.7; }
-    50% { transform: scale(1.1); opacity: 1; }
-  }
-
-  /* Speed slider */
-  .speed-slider-wrap { width: 100%; }
-  .speed-label { font-size: 10px; color: var(--orange); letter-spacing: 1px; text-align: center; margin-bottom: 4px; font-family: 'SF Mono', monospace; }
-  .speed-row { display: flex; align-items: center; gap: 8px; }
-  .speed-row input[type=range] {
-    flex: 1; accent-color: var(--orange);
-    height: 4px; cursor: pointer;
-  }
-  .speed-emoji { font-size: 13px; }
-
-  /* Recording controls */
-  .recording-controls { display: flex; align-items: flex-end; gap: 26px; }
-  .small-btn {
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    background: none; border: none; cursor: pointer;
-  }
-  .small-btn-circle {
-    width: 44px; height: 44px; border-radius: 50%;
-    border: 1.5px solid rgba(71,85,105,0.5);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; color: var(--muted);
-  }
-  .small-btn span { font-size: 8px; color: var(--muted); letter-spacing: 1px; font-family: 'SF Mono', monospace; }
-
-  /* Analyzing */
-  .analyzing-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; flex: 1; justify-content: center; }
-  .dots { display: flex; gap: 10px; }
-  .dot {
-    width: 11px; height: 11px; border-radius: 50%;
-    background: var(--orange);
-    animation: dot-pulse 1.14s ease-in-out infinite;
-  }
-  .dot:nth-child(2) { animation-delay: 0.38s; }
-  .dot:nth-child(3) { animation-delay: 0.76s; }
-  @keyframes dot-pulse {
-    0%, 100% { opacity: 0.18; transform: scale(0.55); }
-    50% { opacity: 1; transform: scale(1); }
-  }
-
-  /* Compare / feedback */
-  .compare-wrap { padding: 20px; overflow-y: auto; flex: 1; }
-
-  .listen-again-btn {
-    display: flex; align-items: center; gap: 5px;
-    background: none; border: 1.5px solid var(--orange);
-    border-radius: 20px; padding: 5px 10px;
-    color: var(--orange); font-size: 9px; font-weight: 700;
-    letter-spacing: 1px; cursor: pointer;
-    font-family: 'SF Mono', monospace;
-    margin-left: auto; margin-bottom: 16px;
-    display: flex;
-  }
-
-  .word-markup { display: flex; flex-wrap: wrap; gap: 8px 10px; padding: 16px 0; }
-  .word { font-size: 17px; font-family: 'SF Mono', monospace; }
-  .word.good { color: white; }
-  .word.review { color: white; text-decoration: underline; text-decoration-color: var(--orange); }
-  .word.focus { color: var(--red); font-weight: 700; text-decoration: underline; text-decoration-color: var(--red); }
-
-  .score-ring-wrap { display: flex; justify-content: center; margin: 20px 0; }
-  .score-ring { position: relative; width: 100px; height: 100px; }
-  .score-ring svg { transform: rotate(-90deg); }
-  .score-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .score-num { font-size: 24px; font-weight: 700; font-family: 'SF Mono', monospace; }
-  .score-label { font-size: 8px; color: var(--muted); letter-spacing: 3px; font-family: 'SF Mono', monospace; }
-
-  .teacher-block {
-    background: var(--surface);
-    border: 1px solid rgba(255,149,0,0.3);
-    border-radius: 8px; padding: 14px; margin-bottom: 20px;
-  }
-  .teacher-label { font-size: 9px; font-weight: 700; color: var(--orange); letter-spacing: 2px; font-family: 'SF Mono', monospace; margin-bottom: 8px; }
-  .teacher-text { font-size: 14px; line-height: 1.6; color: white; }
-
-  .feedback-btns { display: flex; align-items: center; gap: 16px; justify-content: center; margin-top: 20px; }
-
-  .next-level-btn {
-    padding: 12px 18px;
-    background: var(--green);
-    border: none; border-radius: 22px;
-    color: #080d14; font-size: 11px; font-weight: 700;
-    letter-spacing: 1px; cursor: pointer;
-    font-family: 'SF Mono', monospace;
-    display: flex; align-items: center; gap: 6px;
-  }
-
-  .try-again-btn {
-    width: 64px; height: 64px; border-radius: 50%;
-    background: rgba(52,199,89,0.1);
-    border: 2px solid var(--green);
-    color: var(--green); font-size: 22px; cursor: pointer;
-    animation: pulse 1.1s ease-in-out infinite;
-    display: flex; align-items: center; justify-content: center;
-  }
-
-  .skip-btn {
-    background: none; border: none;
-    color: var(--muted); font-size: 13px;
-    cursor: pointer; font-family: 'SF Mono', monospaced;
-    margin-top: 10px;
-  }
-
-  /* Scripts Sheet */
-  .sheet-overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.7);
-    z-index: 100;
-    display: flex; align-items: flex-end;
-    opacity: 0; pointer-events: none;
-    transition: opacity 0.3s;
-  }
-  .sheet-overlay.open { opacity: 1; pointer-events: all; }
-
-  .sheet {
-    width: 100%;
-    background: #080810;
-    border-radius: 20px 20px 0 0;
-    padding-bottom: 40px;
-    transform: translateY(100%);
-    transition: transform 0.3s ease;
-    max-height: 80vh;
-    overflow-y: auto;
-  }
-  .sheet-overlay.open .sheet { transform: translateY(0); }
-
-  .sheet-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 18px 20px;
-    border-bottom: 1px solid rgba(61,142,240,0.3);
-  }
-  .sheet-header h2 { font-size: 22px; font-weight: 700; letter-spacing: 3px; }
-  .sheet-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
-
-  .script-card {
-    margin: 28px 20px 0;
-    background: rgba(26,26,62,1);
-    border: 2px solid rgb(61,143,240);
-    border-radius: 16px;
-    padding: 20px;
-    box-shadow: 0 0 20px rgba(61,142,240,0.4);
-    cursor: pointer;
-  }
-  .script-card-label { font-size: 11px; font-weight: 700; color: var(--orange); letter-spacing: 3px; font-family: 'SF Mono', monospace; margin-bottom: 12px; }
-  .script-card-text { font-size: 22px; font-weight: 600; color: white; line-height: 1.4; margin-bottom: 8px; }
-  .script-card-trans { font-size: 15px; color: var(--blue-light); line-height: 1.4; }
-  .script-card-levels { font-size: 12px; color: var(--blue-light); margin-top: 8px; }
-
-  .generate-btn {
-    margin: 20px 20px 0;
-    width: calc(100% - 40px);
-    padding: 12px;
-    background: none;
-    border: 1px solid var(--orange);
-    border-radius: 10px;
-    color: var(--orange);
-    font-size: 16px; font-weight: 500;
-    cursor: pointer;
-  }
-
-  .topic-input-wrap { margin: 14px 20px 0; display: flex; gap: 10px; }
-  .topic-input {
-    flex: 1; padding: 12px;
-    background: rgba(26,26,62,1);
-    border: 1px solid rgba(61,142,240,0.5);
-    border-radius: 10px; color: white; font-size: 14px;
-    outline: none;
-  }
-  .topic-submit {
-    width: 46px; height: 46px;
-    background: rgba(26,26,62,1);
-    border: 1px solid var(--orange);
-    border-radius: 10px; color: var(--orange);
-    font-size: 18px; cursor: pointer;
-  }
-
-  /* Quote / Water drain */
-  .water-overlay {
-    position: fixed; inset: 0; z-index: 200;
-    overflow: hidden;
-  }
-
-  .water-bg {
-    position: absolute; inset: 0;
-    background: linear-gradient(180deg, #263A59 0%, #3D5D73 40%, #735F59 100%);
-  }
-
-  .quote-content {
-    position: absolute;
-    top: 42%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%;
-    padding: 36px;
-    text-align: center;
-    z-index: 2;
-    opacity: 0;
-    transition: opacity 1.5s ease;
-  }
-  .quote-content.visible { opacity: 1; }
-
-  .quote-mark { font-size: 48px; color: rgba(255,255,255,0.3); line-height: 1; }
-  .quote-text { font-size: 22px; font-weight: 300; color: rgba(255,255,255,0.9); line-height: 1.5; margin: 16px 0; font-style: italic; }
-  .quote-author { font-size: 14px; font-weight: 500; color: rgba(255,192,76,1); }
-
-  .water-body {
-    position: absolute; bottom: 0; left: 0; right: 0;
-    background: linear-gradient(180deg, rgba(26,115,184,0.88) 0%, rgba(13,71,140,0.95) 100%);
-    transition: height 8s linear;
-    z-index: 3;
-  }
-
-  .wave-top {
-    position: absolute; top: -14px; left: 0; right: 0; height: 28px;
-    overflow: hidden;
-  }
-
-  .wave-svg { animation: wave-move 2s linear infinite; }
-  @keyframes wave-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-  /* Skeleton */
-  .skeleton {
-    background: rgba(255,255,255,0.08);
-    border-radius: 5px;
-    animation: skeleton-pulse 1.3s ease-in-out infinite;
-  }
-  @keyframes skeleton-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-  }
-
-  .hidden { display: none !important; }
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --navy:#0A0F1E; --surface:#0d1421; --border:#1a2535;
+  --gold:#C9A44C; --gold-light:#E8C87A; --stone:#C4A882;
+  --orange:#FF9500; --blue:#3D8EF0; --blue-light:#7EB8F7;
+  --green:#34C759; --red:#ef4444; --muted:#475569;
+}
+html,body { height:100%; background:var(--navy); color:white; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif; overflow:hidden; }
+
+/* Mountain background used everywhere */
+.mountain-bg {
+  position:absolute; inset:0;
+  background-image:url('https://dev.cubecast.app/mountain_door.jpg');
+  background-size:cover; background-position:center;
+  filter:brightness(0.3) blur(2px);
+  transform:scale(1.05);
+}
+
+/* Screens */
+.screen { position:absolute; inset:0; display:flex; flex-direction:column; opacity:1; transition:opacity 0.4s; }
+.screen.hidden { opacity:0; pointer-events:none; }
+.screen.slide-out-left { animation:slideOutLeft 0.4s forwards; }
+.screen.slide-in-right { animation:slideInRight 0.4s forwards; }
+@keyframes slideOutLeft { to { transform:translateX(-100%); opacity:0; } }
+@keyframes slideInRight { from { transform:translateX(100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+/* ── AUTH SCREEN ── */
+#auth { justify-content:center; padding:40px 28px; overflow-y:auto; }
+.auth-mountain { position:absolute; inset:0; }
+.auth-content { position:relative; z-index:2; }
+.auth-logo { text-align:center; margin-bottom:40px; }
+.auth-logo h1 { font-size:36px; font-weight:900; color:var(--gold); letter-spacing:8px; text-shadow:0 0 30px rgba(201,164,76,0.5); }
+.auth-logo p { font-size:11px; color:var(--stone); letter-spacing:3px; margin-top:6px; opacity:0.8; }
+.auth-logo .mime { font-size:48px; margin-bottom:12px; display:block; }
+
+.auth-card {
+  background:rgba(13,20,33,0.85);
+  border:1px solid rgba(201,164,76,0.3);
+  border-radius:20px; padding:28px;
+  backdrop-filter:blur(20px);
+}
+.auth-tabs { display:flex; margin-bottom:24px; border-bottom:1px solid rgba(201,164,76,0.2); }
+.auth-tab { flex:1; padding:12px; text-align:center; font-size:12px; font-weight:700; letter-spacing:2px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s; font-family:'SF Mono',monospace; }
+.auth-tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+
+.input-field { width:100%; padding:14px 16px; background:rgba(255,255,255,0.07); border:1px solid rgba(201,164,76,0.2); border-radius:12px; color:white; font-size:15px; outline:none; transition:border-color 0.2s; margin-bottom:12px; }
+.input-field:focus { border-color:var(--gold); }
+.input-field::placeholder { color:rgba(255,255,255,0.3); }
+select.input-field { appearance:none; }
+
+.submit-btn { width:100%; padding:16px; background:linear-gradient(135deg,var(--gold),#A8833A); border:none; border-radius:12px; color:var(--navy); font-size:15px; font-weight:800; cursor:pointer; letter-spacing:1px; margin-top:8px; font-family:'SF Mono',monospace; }
+.auth-error { color:var(--red); font-size:13px; text-align:center; min-height:20px; margin-bottom:8px; }
+
+/* ── SPLASH / LOGO REVEAL ── */
+#splash { justify-content:center; align-items:center; }
+.splash-logo { position:relative; z-index:5; text-align:center; }
+.splash-logo h1 { font-size:64px; font-weight:900; color:white; letter-spacing:12px; text-shadow:0 0 60px rgba(201,164,76,0.8); opacity:0; animation:fadeIn 1.2s 0.3s forwards; }
+.splash-logo p { font-size:14px; color:var(--stone); letter-spacing:4px; opacity:0; animation:fadeIn 1.2s 0.8s forwards; margin-top:8px; }
+@keyframes fadeIn { to { opacity:1; } }
+
+/* Door animation */
+.door-container { position:absolute; inset:0; display:flex; overflow:hidden; z-index:10; }
+.door-left,.door-right { width:50%; height:100%; background-size:cover; transition:transform 1.8s cubic-bezier(0.4,0,0.2,1); }
+.door-left { background-image:url('https://dev.cubecast.app/door_left.jpg'); background-position:right center; }
+.door-right { background-image:url('https://dev.cubecast.app/door_right.jpg'); background-position:left center; }
+.doors-open .door-left { transform:translateX(-100%); }
+.doors-open .door-right { transform:translateX(100%); }
+.doors-closed .door-left { transform:translateX(0); }
+.doors-closed .door-right { transform:translateX(0); }
+
+/* ── ONBOARDING ── */
+#onboarding { }
+.onboard-slides { flex:1; display:flex; overflow:hidden; }
+.onboard-slide { min-width:100%; padding:60px 32px 40px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; }
+.onboard-slides-track { display:flex; transition:transform 0.4s ease; width:300%; }
+.onboard-icon { font-size:72px; margin-bottom:28px; }
+.onboard-title { font-size:28px; font-weight:800; color:var(--gold); letter-spacing:2px; margin-bottom:16px; line-height:1.2; }
+.onboard-desc { font-size:16px; color:rgba(255,255,255,0.75); line-height:1.7; max-width:300px; }
+.onboard-dots { display:flex; gap:8px; justify-content:center; padding:20px; }
+.onboard-dot { width:8px; height:8px; border-radius:50%; background:rgba(201,164,76,0.3); transition:all 0.3s; }
+.onboard-dot.active { background:var(--gold); transform:scale(1.3); }
+.onboard-next { margin:0 28px 48px; padding:18px; background:linear-gradient(135deg,var(--gold),#A8833A); border:none; border-radius:50px; color:var(--navy); font-size:16px; font-weight:800; cursor:pointer; letter-spacing:2px; font-family:'SF Mono',monospace; }
+
+/* ── PRACTICE SCREEN ── */
+#practice { }
+.header { display:flex; align-items:center; padding:14px 16px; background:rgba(13,20,33,0.9); border-bottom:1.5px solid; border-image:linear-gradient(90deg,var(--blue),var(--gold)) 1; gap:8px; flex-shrink:0; backdrop-filter:blur(10px); position:relative; z-index:2; }
+.header-brand h1 { font-size:18px; font-weight:900; color:var(--gold); letter-spacing:4px; }
+.header-brand p { font-size:9px; color:var(--blue-light); letter-spacing:1px; }
+.lang-select { padding:6px 10px; background:rgba(13,20,33,0.8); border:1px solid rgba(201,164,76,0.4); border-radius:10px; color:var(--gold); font-size:11px; font-weight:700; cursor:pointer; font-family:'SF Mono',monospace; }
+.lvl-badge { background:linear-gradient(180deg,var(--blue),#2D6FD4); border-radius:8px; padding:4px 8px; text-align:center; box-shadow:0 0 8px rgba(61,142,240,0.5); }
+.lvl-badge .ll { font-size:7px; font-weight:700; letter-spacing:1px; }
+.lvl-badge .ln { font-size:13px; font-weight:700; font-family:'SF Mono',monospace; }
+.scripts-btn { padding:6px 10px; background:rgba(13,20,33,0.8); border:1px solid var(--gold); border-radius:14px; color:white; font-size:10px; cursor:pointer; font-family:'SF Mono',monospace; flex-shrink:0; }
+.logout-btn { background:none; border:none; color:var(--muted); font-size:9px; letter-spacing:1px; cursor:pointer; font-family:'SF Mono',monospace; flex-shrink:0; }
+
+.script-area { flex:1; overflow-y:auto; padding:20px; position:relative; z-index:1; }
+.empty-state { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--muted); }
+.empty-state p { font-size:11px; font-weight:700; letter-spacing:3px; font-family:'SF Mono',monospace; }
+
+.sentence-card { background:linear-gradient(135deg,rgba(26,26,62,0.85),rgba(13,27,42,0.7)); border:1.5px solid rgba(61,142,240,0.5); border-radius:14px; padding:18px 18px 18px 22px; margin-bottom:14px; position:relative; box-shadow:0 6px 20px rgba(0,0,0,0.5); overflow:hidden; }
+.sentence-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--gold); border-radius:14px 0 0 14px; }
+.sentence-text { font-size:22px; font-weight:700; color:white; line-height:1.4; font-family:'SF Mono',monospace; margin-bottom:10px; }
+.sentence-trans { display:flex; gap:8px; align-items:flex-start; }
+.trans-bar { width:3px; background:var(--blue); border-radius:2px; flex-shrink:0; margin-top:3px; min-height:16px; }
+.trans-text { font-size:14px; color:var(--blue-light); line-height:1.5; }
+
+.bottom-controls { padding:16px 20px 36px; display:flex; flex-direction:column; align-items:center; gap:12px; flex-shrink:0; min-height:160px; position:relative; z-index:2; background:rgba(10,15,30,0.7); backdrop-filter:blur(10px); }
+
+.listen-again { display:flex; align-items:center; gap:5px; background:none; border:1.5px solid var(--gold); border-radius:20px; padding:5px 12px; color:var(--gold); font-size:9px; font-weight:700; letter-spacing:1px; cursor:pointer; font-family:'SF Mono',monospace; align-self:flex-end; }
+
+.circle-btn { width:72px; height:72px; border-radius:50%; border:3px solid var(--orange); background:rgba(255,149,0,0.1); color:var(--orange); font-size:26px; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 0 14px rgba(255,149,0,0.4); }
+.circle-btn.green { border-color:var(--green); background:rgba(52,199,89,0.1); color:var(--green); box-shadow:0 0 20px rgba(52,199,89,0.5); animation:gpulse 1.1s ease-in-out infinite; }
+.circle-btn.red { border-color:var(--red); background:rgba(239,68,68,0.1); color:var(--red); width:78px; height:78px; animation:rpulse 0.72s ease-in-out infinite; }
+@keyframes gpulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+@keyframes rpulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+
+.speaker-wrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.speaker-icon { font-size:40px; animation:spulse 1.3s ease-in-out infinite; }
+@keyframes spulse { 0%,100%{transform:scale(0.88);opacity:0.7;} 50%{transform:scale(1.1);opacity:1;} }
+
+.speed-wrap { width:100%; }
+.speed-label { font-size:10px; color:var(--orange); letter-spacing:1px; text-align:center; margin-bottom:4px; font-family:'SF Mono',monospace; }
+.speed-row { display:flex; align-items:center; gap:8px; }
+.speed-row input[type=range] { flex:1; accent-color:var(--orange); }
+.emoji { font-size:12px; }
+
+.rec-controls { display:flex; align-items:flex-end; gap:24px; }
+.small-btn { display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; cursor:pointer; }
+.small-circle { width:44px; height:44px; border-radius:50%; border:1.5px solid rgba(71,85,105,0.5); display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--muted); }
+.small-btn span { font-size:8px; color:var(--muted); letter-spacing:1px; font-family:'SF Mono',monospace; }
+
+.dots-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; flex:1; justify-content:center; }
+.dots { display:flex; gap:10px; }
+.dot { width:11px; height:11px; border-radius:50%; background:var(--orange); }
+.dot:nth-child(1){animation:dp 1.14s 0s ease-in-out infinite;}
+.dot:nth-child(2){animation:dp 1.14s 0.38s ease-in-out infinite;}
+.dot:nth-child(3){animation:dp 1.14s 0.76s ease-in-out infinite;}
+@keyframes dp { 0%,100%{opacity:0.18;transform:scale(0.55);} 50%{opacity:1;transform:scale(1);} }
+
+/* Compare */
+.compare-area { flex:1; overflow-y:auto; padding:20px; }
+.word-row { display:flex; flex-wrap:wrap; gap:8px 10px; padding:16px 0; }
+.word { font-size:17px; font-family:'SF Mono',monospace; color:white; }
+.word.review { text-decoration:underline; text-decoration-color:var(--orange); }
+.word.focus { color:var(--red); font-weight:700; text-decoration:underline; text-decoration-color:var(--red); }
+
+.score-ring-wrap { display:flex; justify-content:center; margin:16px 0; }
+.score-ring { position:relative; width:100px; height:100px; }
+.score-ring svg { transform:rotate(-90deg); }
+.ring-text { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.ring-num { font-size:24px; font-weight:700; font-family:'SF Mono',monospace; }
+.ring-label { font-size:8px; color:var(--muted); letter-spacing:3px; font-family:'SF Mono',monospace; }
+
+.teacher-card { background:rgba(13,20,33,0.8); border:1px solid rgba(201,164,76,0.25); border-radius:10px; padding:14px; margin:12px 0; }
+.teacher-label { font-size:9px; font-weight:700; color:var(--gold); letter-spacing:2px; font-family:'SF Mono',monospace; margin-bottom:8px; }
+.teacher-text { font-size:14px; line-height:1.6; color:rgba(255,255,255,0.9); }
+
+.feedback-btns { display:flex; align-items:center; gap:16px; justify-content:center; margin-top:16px; }
+.next-btn { padding:12px 20px; background:var(--green); border:none; border-radius:22px; color:#080d14; font-size:11px; font-weight:800; letter-spacing:1px; cursor:pointer; font-family:'SF Mono',monospace; }
+.try-btn { width:60px; height:60px; border-radius:50%; background:rgba(52,199,89,0.1); border:2px solid var(--green); color:var(--green); font-size:22px; cursor:pointer; animation:gpulse 1.1s ease-in-out infinite; display:flex; align-items:center; justify-content:center; }
+.skip-btn { background:none; border:none; color:var(--muted); font-size:13px; cursor:pointer; display:block; text-align:center; margin-top:8px; }
+
+/* Scripts Sheet */
+.sheet-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:100; display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+.sheet-overlay.open { opacity:1; pointer-events:all; }
+.sheet { width:100%; background:#080810; border-radius:20px 20px 0 0; padding-bottom:40px; transform:translateY(100%); transition:transform 0.3s ease; max-height:80vh; overflow-y:auto; border-top:1px solid rgba(201,164,76,0.3); }
+.sheet-overlay.open .sheet { transform:translateY(0); }
+.sheet-hdr { display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid rgba(61,142,240,0.25); }
+.sheet-hdr h2 { font-size:20px; font-weight:700; letter-spacing:3px; color:white; }
+.sheet-close { background:none; border:none; color:white; font-size:20px; cursor:pointer; }
+
+.script-card { margin:24px 20px 0; background:linear-gradient(135deg,rgba(20,20,50,0.95),rgba(13,20,33,0.9)); border:2px solid rgba(201,164,76,0.4); border-radius:16px; padding:20px; box-shadow:0 0 24px rgba(201,164,76,0.2); cursor:pointer; transition:border-color 0.2s; }
+.script-card:active { border-color:var(--gold); }
+.sc-label { font-size:11px; font-weight:700; color:var(--gold); letter-spacing:3px; font-family:'SF Mono',monospace; margin-bottom:12px; }
+.sc-text { font-size:20px; font-weight:600; color:white; line-height:1.4; margin-bottom:8px; }
+.sc-trans { font-size:14px; color:var(--blue-light); line-height:1.4; }
+.sc-levels { font-size:12px; color:var(--stone); margin-top:8px; }
+
+.gen-btn { margin:16px 20px 0; width:calc(100% - 40px); padding:14px; background:none; border:1px solid var(--gold); border-radius:10px; color:var(--gold); font-size:15px; font-weight:500; cursor:pointer; }
+.topic-row { margin:12px 20px 0; display:flex; gap:10px; }
+.topic-input { flex:1; padding:12px; background:rgba(26,26,62,0.8); border:1px solid rgba(61,142,240,0.4); border-radius:10px; color:white; font-size:14px; outline:none; }
+.topic-go { width:46px; height:46px; background:rgba(26,26,62,0.8); border:1px solid var(--gold); border-radius:10px; color:var(--gold); font-size:20px; cursor:pointer; }
+
+.skel { background:rgba(255,255,255,0.08); border-radius:5px; animation:sk 1.3s ease-in-out infinite; }
+@keyframes sk { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+/* Water drain */
+.water-overlay { position:fixed; inset:0; z-index:200; overflow:hidden; pointer-events:none; opacity:0; transition:opacity 0.3s; }
+.water-overlay.show { opacity:1; pointer-events:all; }
+.water-bg { position:absolute; inset:0; background:linear-gradient(180deg,#1a2a40 0%,#2a4060 40%,#3d5070 100%); }
+.quote-box { position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); width:88%; text-align:center; z-index:2; opacity:0; transition:opacity 1.5s; }
+.quote-box.show { opacity:1; }
+.qmark { font-size:44px; color:rgba(255,255,255,0.25); line-height:1; }
+.qtext { font-size:21px; font-weight:300; color:rgba(255,255,255,0.9); line-height:1.55; margin:14px 0; font-style:italic; }
+.qauthor { font-size:14px; font-weight:500; color:var(--gold-light); }
+.water-body { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(180deg,rgba(30,100,180,0.85) 0%,rgba(15,60,130,0.95) 100%); transition:height 8s linear; z-index:3; }
+.wave { position:absolute; top:-12px; left:0; right:0; height:24px; overflow:hidden; }
+.wave svg { animation:wm 2s linear infinite; }
+@keyframes wm { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+.hidden { display:none !important; }
+.phase-lbl { font-size:9px; font-weight:700; letter-spacing:3px; font-family:'SF Mono',monospace; }
 </style>
 </head>
 <body>
 
-<!-- LANDING -->
-<div id="landing" class="screen">
-  <div class="mountain-bg"></div>
-  <div class="mountain-overlay"></div>
-  <div class="door-container" id="doorContainer">
-    <div class="door-left" id="doorLeft"></div>
-    <div class="door-right" id="doorRight"></div>
-  </div>
-  <div class="landing-wordmark" id="landingWordmark">
-    <h1>MIMIO</h1>
-    <p>hear yourself, clearer</p>
-  </div>
-  <div class="start-btn-wrap" id="startBtnWrap">
-    <button class="start-btn" onclick="goToAuth()">START LEARNING</button>
+<!-- AUTH -->
+<div id="auth" class="screen">
+  <div class="auth-mountain"><div class="mountain-bg"></div></div>
+  <div class="auth-content" style="width:100%;max-width:420px;margin:auto">
+    <div class="auth-logo">
+      <span class="mime">🎭</span>
+      <h1>MIMIO</h1>
+      <p>hear yourself, clearer</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="setTab('login')">LOGIN</div>
+        <div class="auth-tab" onclick="setTab('register')">REGISTER</div>
+      </div>
+      <input class="input-field" type="email" id="email" placeholder="email address">
+      <input class="input-field" type="password" id="password" placeholder="password">
+      <div id="regFields" class="hidden">
+        <input class="input-field" type="text" id="dname" placeholder="display name">
+        <select class="input-field" id="native">
+          <option value="EN">Native: English</option>
+          <option value="FR">Native: French</option>
+          <option value="ES">Native: Spanish</option>
+          <option value="PT">Native: Portuguese</option>
+          <option value="IT">Native: Italian</option>
+          <option value="DE">Native: German</option>
+          <option value="ZH">Native: Chinese</option>
+          <option value="JA">Native: Japanese</option>
+        </select>
+      </div>
+      <div class="auth-error" id="authErr"></div>
+      <button class="submit-btn" id="authBtn" onclick="doAuth()">LOGIN</button>
+    </div>
   </div>
 </div>
 
-<!-- AUTH -->
-<div id="auth" class="screen hidden">
-  <div class="auth-logo">
+<!-- SPLASH -->
+<div id="splash" class="screen hidden">
+  <div class="mountain-bg"></div>
+  <div class="door-container" id="doors">
+    <div class="door-left" id="dLeft"></div>
+    <div class="door-right" id="dRight"></div>
+  </div>
+  <div class="splash-logo">
     <h1>MIMIO</h1>
     <p>hear yourself, clearer</p>
   </div>
-  <div class="auth-tabs">
-    <div class="auth-tab active" onclick="setAuthTab('login')">LOGIN</div>
-    <div class="auth-tab" onclick="setAuthTab('register')">REGISTER</div>
-  </div>
-  <div class="auth-form" id="authForm">
-    <input class="input-field" type="email" id="authEmail" placeholder="email address">
-    <input class="input-field" type="password" id="authPassword" placeholder="password">
-    <div id="registerFields" class="hidden">
-      <div style="display:flex;flex-direction:column;gap:14px;margin-top:0">
-        <input class="input-field" type="text" id="authName" placeholder="display name">
-        <select class="input-field" id="authNative">
-          <option value="EN">Native language: English</option>
-          <option value="FR">Native language: French</option>
-          <option value="ES">Native language: Spanish</option>
-          <option value="PT">Native language: Portuguese</option>
-          <option value="IT">Native language: Italian</option>
-          <option value="DE">Native language: German</option>
-          <option value="ZH">Native language: Chinese</option>
-          <option value="JA">Native language: Japanese</option>
-        </select>
+</div>
+
+<!-- ONBOARDING -->
+<div id="onboarding" class="screen hidden">
+  <div class="mountain-bg" style="filter:brightness(0.2) blur(3px);transform:scale(1.05)"></div>
+  <div class="onboard-slides" style="position:relative;z-index:1">
+    <div class="onboard-slides-track" id="slideTrack">
+      <div class="onboard-slide">
+        <div class="onboard-icon">🎧</div>
+        <div class="onboard-title">Listen to your voice</div>
+        <div class="onboard-desc">Hear yourself speak the language you're learning — cloned in your own voice using AI. It sounds like you, but fluent.</div>
+      </div>
+      <div class="onboard-slide">
+        <div class="onboard-icon">🎤</div>
+        <div class="onboard-title">Record & compare</div>
+        <div class="onboard-desc">Repeat what you heard. Mimio listens, scores your pronunciation, and marks exactly which words need work.</div>
+      </div>
+      <div class="onboard-slide">
+        <div class="onboard-icon">📈</div>
+        <div class="onboard-title">Level up, sentence by sentence</div>
+        <div class="onboard-desc">Each level adds one more sentence. By the final level, you can speak the whole script fluently. Your teacher shows you the way.</div>
       </div>
     </div>
-    <div class="auth-error" id="authError"></div>
-    <button class="submit-btn" id="authSubmit" onclick="submitAuth()">LOGIN</button>
   </div>
+  <div class="onboard-dots">
+    <div class="onboard-dot active" id="dot0"></div>
+    <div class="onboard-dot" id="dot1"></div>
+    <div class="onboard-dot" id="dot2"></div>
+  </div>
+  <button class="onboard-next" id="onboardBtn" onclick="onboardNext()">NEXT →</button>
 </div>
 
 <!-- PRACTICE -->
 <div id="practice" class="screen hidden">
-  <!-- Header -->
+  <div class="mountain-bg" style="filter:brightness(0.15) blur(4px);transform:scale(1.05)"></div>
   <div class="header">
-    <div class="header-brand">
+    <div class="header-brand" style="flex:1">
       <h1>MIMIO</h1>
       <p>hear yourself, clearer</p>
     </div>
-    <select class="lang-select" id="langSelect" onchange="onLangChange()">
-      <option value="EN">EN</option>
-      <option value="FR">FR</option>
-      <option value="ES">ES</option>
-      <option value="PT">PT</option>
-      <option value="IT">IT</option>
-      <option value="RO">RO</option>
+    <select class="lang-select" id="langSel" onchange="onLang()">
+      <option value="EN">EN</option><option value="FR">FR</option>
+      <option value="ES">ES</option><option value="PT">PT</option>
+      <option value="IT">IT</option><option value="RO">RO</option>
       <option value="LA">LA</option>
     </select>
-    <div class="lvl-badge">
-      <div class="lvl-label">LVL</div>
-      <div class="lvl-num" id="lvlNum">1</div>
-    </div>
-    <button class="scripts-btn" onclick="openScripts()">≡ Scripts</button>
-    <button class="logout-btn" onclick="logout()">LOGOUT</button>
+    <div class="lvl-badge"><div class="ll">LVL</div><div class="ln" id="lvlN">1</div></div>
+    <button class="scripts-btn" onclick="openSheet()">≡ Scripts</button>
+    <button class="logout-btn" onclick="doLogout()">OUT</button>
   </div>
 
-  <!-- Script area -->
-  <div class="script-area" id="scriptArea">
-    <div class="empty-state" id="emptyState">
-      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-        <polyline points="14 2 14 8 20 8"></polyline>
-      </svg>
+  <div id="scriptArea" class="script-area">
+    <div class="empty-state" id="emptyMsg">
       <p>TAP SCRIPTS TO BEGIN</p>
     </div>
-    <div id="sentencesWrap" class="hidden"></div>
-    <div id="analyzingView" class="analyzing-wrap hidden">
+    <div id="sentWrap" class="hidden"></div>
+    <div id="analyzeView" class="dots-wrap hidden">
       <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-      <div class="phase-label" style="color:rgba(255,149,0,0.65)">ANALYZING</div>
+      <div class="phase-lbl" style="color:rgba(255,149,0,0.65)">ANALYZING</div>
     </div>
-    <div id="compareView" class="compare-wrap hidden">
-      <button class="listen-again-btn" onclick="replayAudio()">▶ LISTEN AGAIN</button>
-      <div style="display:flex;gap:16px;padding:4px 0 16px;font-size:8px;font-family:SF Mono,monospace;letter-spacing:1px;color:var(--muted)">
-        <span>● GOOD</span>
-        <span style="text-decoration:underline;text-decoration-color:var(--orange)">— REVIEW</span>
-        <span style="color:var(--red)">— FOCUS</span>
+    <div id="compareView" class="compare-area hidden">
+      <button class="listen-again" style="margin-bottom:16px" onclick="replayAudio()">▶ LISTEN AGAIN</button>
+      <div style="display:flex;gap:14px;font-size:8px;font-family:'SF Mono',monospace;letter-spacing:1px;color:var(--muted);padding-bottom:12px">
+        <span>● GOOD</span><span style="text-decoration:underline;text-decoration-color:var(--orange)">— REVIEW</span><span style="color:var(--red)">— FOCUS</span>
       </div>
-      <div class="word-markup" id="wordMarkup"></div>
-      <div id="teacherBlock" class="teacher-block hidden">
+      <div class="word-row" id="wordRow"></div>
+      <div class="teacher-card hidden" id="teachCard">
         <div class="teacher-label">TEACHER</div>
-        <div class="teacher-text" id="teacherText"></div>
+        <div class="teacher-text" id="teachText"></div>
       </div>
       <div class="score-ring-wrap">
         <div class="score-ring">
           <svg width="100" height="100" viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="42" fill="none" stroke="#1a2535" stroke-width="8"/>
-            <circle id="scoreArc" cx="50" cy="50" r="42" fill="none" stroke="#FF9500" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" style="transition:stroke-dashoffset 0.9s ease, stroke 0.3s"/>
+            <circle id="scoreArc" cx="50" cy="50" r="42" fill="none" stroke="var(--orange)" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" style="transition:stroke-dashoffset 0.9s ease,stroke 0.3s"/>
           </svg>
-          <div class="score-ring-text">
-            <div class="score-num" id="scoreNum">0%</div>
-            <div class="score-label">SCORE</div>
-          </div>
+          <div class="ring-text"><div class="ring-num" id="scoreN">0%</div><div class="ring-label">SCORE</div></div>
         </div>
       </div>
-      <div class="feedback-btns" id="feedbackBtns">
-        <button class="try-again-btn" onclick="tryAgain()">↺</button>
-        <button class="next-level-btn hidden" id="nextLevelBtn" onclick="nextLevel()">NEXT LEVEL →</button>
+      <div class="feedback-btns">
+        <button class="try-btn" onclick="tryAgain()">↺</button>
+        <button class="next-btn hidden" id="nextBtn" onclick="nextLevel()">NEXT LEVEL →</button>
       </div>
-      <div style="text-align:center;margin-top:10px">
-        <button class="skip-btn hidden" id="skipBtn" onclick="nextLevel()">skip →</button>
-      </div>
+      <button class="skip-btn hidden" id="skipBtn" onclick="nextLevel()">skip →</button>
     </div>
   </div>
 
-  <!-- Bottom controls -->
-  <div class="bottom-controls" id="bottomControls">
-    <div id="idleState" style="color:var(--muted);font-size:11px;letter-spacing:1px;font-family:SF Mono,monospace">select a script above to start</div>
-
-    <div id="playingState" class="speaker-pulse hidden">
+  <div class="bottom-controls" id="botCtrl">
+    <div id="idleMsg" style="color:var(--muted);font-size:11px;letter-spacing:1px;font-family:'SF Mono',monospace">select a script above to start</div>
+    <div id="playingView" class="speaker-wrap hidden">
       <div class="speaker-icon">♪</div>
-      <div class="phase-label" style="color:rgba(255,149,0,0.7)">LISTENING</div>
+      <div class="phase-lbl" style="color:rgba(255,149,0,0.7)">LISTENING</div>
     </div>
-
-    <div id="readyState" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px">
-      <div class="speed-slider-wrap">
-        <div class="speed-label" id="speedLabel">1.0x</div>
+    <div id="readyView" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px">
+      <button class="listen-again" onclick="replayAudio()">▶ LISTEN AGAIN</button>
+      <div class="speed-wrap">
+        <div class="speed-label" id="spdLbl">1.0x</div>
         <div class="speed-row">
-          <span class="speed-emoji">🐢</span>
-          <input type="range" min="0.5" max="1.5" step="0.05" value="1" id="speedSlider" oninput="onSpeedChange()">
-          <span class="speed-emoji">🐇</span>
+          <span class="emoji">🐢</span>
+          <input type="range" min="0.5" max="1.5" step="0.05" value="1" id="spdSlider" oninput="onSpeed()">
+          <span class="emoji">🐇</span>
         </div>
       </div>
-      <button class="circle-btn green" onclick="startRecording()">🎤</button>
-      <div class="phase-label" style="color:var(--green)">YOUR TURN</div>
+      <button class="circle-btn green" onclick="startRec()">🎤</button>
+      <div class="phase-lbl" style="color:var(--green)">YOUR TURN</div>
     </div>
-
-    <div id="recordingState" class="hidden">
-      <div class="phase-label" style="color:rgba(239,68,68,0.7);margin-bottom:8px">RECORDING</div>
-      <div class="recording-controls">
-        <button class="small-btn" onclick="restartRecording()">
-          <div class="small-btn-circle">↺</div>
-          <span>RESTART</span>
-        </button>
-        <button class="circle-btn red" onclick="stopAndCompare()">■</button>
-        <button class="small-btn" onclick="toggleMute()" id="muteBtn">
-          <div class="small-btn-circle">🔇</div>
-          <span id="muteLabel">SOUND</span>
-        </button>
+    <div id="recView" class="hidden">
+      <div class="phase-lbl" style="color:rgba(239,68,68,0.7);margin-bottom:8px;text-align:center">RECORDING</div>
+      <div class="rec-controls">
+        <button class="small-btn" onclick="restartRec()"><div class="small-circle">↺</div><span>RESTART</span></button>
+        <button class="circle-btn red" onclick="stopRec()">■</button>
+        <button class="small-btn" onclick="toggleMute()" id="muteBtn"><div class="small-circle" id="muteIco">🔊</div><span id="muteLbl">SOUND</span></button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Scripts Sheet -->
-<div class="sheet-overlay" id="scriptsSheet">
+<!-- SCRIPTS SHEET -->
+<div class="sheet-overlay" id="sheetOverlay">
   <div class="sheet">
-    <div class="sheet-header">
+    <div class="sheet-hdr">
       <h2>SCRIPTS</h2>
-      <button class="sheet-close" onclick="closeScripts()">✕</button>
+      <button class="sheet-close" onclick="closeSheet()">✕</button>
     </div>
-    <div id="scriptCardWrap">
-      <div class="script-card" id="scriptCard" onclick="selectScript()">
-        <div class="script-card-label">DAILY SCRIPT</div>
-        <div id="scriptCardContent">
-          <div class="skeleton" style="height:18px;margin-bottom:12px"></div>
-          <div class="skeleton" style="height:18px;width:200px;margin-bottom:12px"></div>
-          <div class="skeleton" style="height:14px;width:140px"></div>
-        </div>
+    <div class="script-card" id="scriptCard" onclick="selectScript()">
+      <div class="sc-label">DAILY SCRIPT</div>
+      <div id="scContent">
+        <div class="skel" style="height:18px;margin-bottom:10px"></div>
+        <div class="skel" style="height:18px;width:180px;margin-bottom:10px"></div>
+        <div class="skel" style="height:14px;width:130px"></div>
       </div>
     </div>
-    <button class="generate-btn" onclick="toggleTopicField()">✦ Generate a custom script</button>
-    <div id="topicWrap" class="topic-input-wrap hidden">
-      <input class="topic-input" id="topicInput" placeholder="cold open, job interview, travel...">
-      <button class="topic-submit" onclick="generateCustom()">→</button>
+    <button class="gen-btn" onclick="toggleTopic()">✦ Generate a custom script</button>
+    <div id="topicRow" class="topic-row hidden">
+      <input class="topic-input" id="topicIn" placeholder="travel, job interview, daily life...">
+      <button class="topic-go" onclick="genCustom()">→</button>
     </div>
   </div>
 </div>
 
-<!-- Water drain overlay -->
-<div class="water-overlay hidden" id="waterOverlay">
+<!-- WATER DRAIN -->
+<div class="water-overlay" id="waterEl">
   <div class="water-bg"></div>
-  <div class="quote-content" id="quoteContent">
-    <div class="quote-mark">"</div>
-    <div class="quote-text" id="quoteText"></div>
-    <div class="quote-author" id="quoteAuthor"></div>
+  <div class="quote-box" id="quoteBox">
+    <div class="qmark">"</div>
+    <div class="qtext" id="qtext"></div>
+    <div class="qauthor" id="qauthor"></div>
   </div>
   <div class="water-body" id="waterBody" style="height:100%">
-    <div class="wave-top">
-      <svg class="wave-svg" width="200%" height="28" viewBox="0 0 1440 28" preserveAspectRatio="none">
-        <path d="M0,14 C180,28 360,0 540,14 C720,28 900,0 1080,14 C1260,28 1440,0 1440,14 L1440,28 L0,28 Z" fill="rgba(26,115,184,0.88)"/>
-        <path d="M1440,14 C1260,28 1080,0 900,14 C720,28 540,0 360,14 C180,28 0,0 0,14 L0,28 L1440,28 Z" fill="rgba(26,115,184,0.88)"/>
+    <div class="wave">
+      <svg width="200%" height="24" viewBox="0 0 1440 24" preserveAspectRatio="none">
+        <path d="M0,12 C180,24 360,0 540,12 C720,24 900,0 1080,12 C1260,24 1440,0 1440,12 L1440,24 L0,24 Z" fill="rgba(30,100,180,0.85)"/>
+        <path d="M1440,12 C1260,24 1080,0 900,12 C720,24 540,0 360,12 C180,24 0,0 0,12 L0,24 L1440,24 Z" fill="rgba(30,100,180,0.85)"/>
       </svg>
     </div>
   </div>
@@ -820,507 +420,316 @@
 
 <script>
 const API = 'https://coach.cubecast.app';
+const QUOTES = [
+  {t:"If you talk to a man in his language, that goes to his heart.",a:"Nelson Mandela"},
+  {t:"One language sets you in a corridor for life. Two languages open every door.",a:"Frank Smith"},
+  {t:"The limits of my language mean the limits of my world.",a:"Wittgenstein"},
+  {t:"A different language is a different vision of life.",a:"Federico Fellini"},
+  {t:"To learn a language is to have one more window from which to look at the world.",a:"Chinese Proverb"},
+  {t:"You live a new life for every new language you speak.",a:"Czech Proverb"},
+  {t:"Knowledge of languages is the doorway to wisdom.",a:"Roger Bacon"},
+  {t:"He who knows no foreign languages knows nothing of his own.",a:"Goethe"},
+];
 
-// State
-let token = localStorage.getItem('mimio_token') || '';
-let phase = 'idle'; // idle, playing, ready, recording, analyzing, comparing
+let token = localStorage.getItem('mimio_token')||'';
+let authMode = 'login';
 let allSentences = [];
 let currentLevel = 1;
 let scriptAudioURL = '';
 let audioEl = null;
-let mediaRecorder = null;
-let recordedChunks = [];
-let userAudioBlob = null;
-let playbackSpeed = 1.0;
+let mediaRec = null;
+let recChunks = [];
+let userBlob = null;
+let speed = 1.0;
 let isMuted = false;
-let attemptCount = 0;
-let selectedLang = 'EN';
-let currentScore = 0;
+let attempts = 0;
+let lang = 'EN';
+let onboardSlide = 0;
+let hasSeenOnboard = localStorage.getItem('mimio_onboarded');
 
-const QUOTES = {
-  EN: [
-    { text: "If you talk to a man in a language he understands, that goes to his head. If you talk to him in his language, that goes to his heart.", author: "Nelson Mandela" },
-    { text: "One language sets you in a corridor for life. Two languages open every door along the way.", author: "Frank Smith" },
-    { text: "The limits of my language mean the limits of my world.", author: "Wittgenstein" },
-    { text: "A different language is a different vision of life.", author: "Federico Fellini" },
-    { text: "To learn a language is to have one more window from which to look at the world.", author: "Chinese Proverb" },
-  ],
-  FR: [
-    { text: "Si tu parles à un homme dans sa langue, ça lui va au cœur.", author: "Nelson Mandela" },
-    { text: "Les limites de ma langue sont les limites de mon monde.", author: "Wittgenstein" },
-  ],
-  ES: [
-    { text: "Si le hablas en su idioma, eso llega a su corazón.", author: "Nelson Mandela" },
-    { text: "Un idioma diferente es una visión diferente de la vida.", author: "Federico Fellini" },
-  ]
-};
-
-function randomQuote(lang) {
-  const pool = QUOTES[lang] || QUOTES.EN;
-  return pool[Math.floor(Math.random() * pool.length)];
-}
-
-// ── INIT ──
 window.onload = () => {
   if (token) {
-    showScreen('practice');
-    openScripts();
+    show('practice');
+    openSheet();
   } else {
-    startLandingAnimation();
+    show('auth');
   }
 };
 
-// ── LANDING ANIMATION ──
-function startLandingAnimation() {
-  showScreen('landing');
-  setTimeout(() => {
-    document.getElementById('landingWordmark').classList.add('visible');
-  }, 300);
-  setTimeout(() => {
-    document.getElementById('doorContainer').classList.add('doors-open');
-  }, 2500);
-  setTimeout(() => {
-    document.getElementById('startBtnWrap').classList.add('visible');
-  }, 4300);
-}
-
-function goToAuth() { showScreen('auth'); }
-
 // ── AUTH ──
-let authMode = 'login';
-
-function setAuthTab(mode) {
-  authMode = mode;
-  document.querySelectorAll('.auth-tab').forEach((t,i) => {
-    t.classList.toggle('active', (i===0 && mode==='login') || (i===1 && mode==='register'));
-  });
-  document.getElementById('registerFields').classList.toggle('hidden', mode === 'login');
-  document.getElementById('authSubmit').textContent = mode === 'login' ? 'LOGIN' : 'CREATE ACCOUNT';
+function setTab(m) {
+  authMode = m;
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&m==='login')||(i===1&&m==='register')));
+  document.getElementById('regFields').classList.toggle('hidden', m==='login');
+  document.getElementById('authBtn').textContent = m==='login'?'LOGIN':'CREATE ACCOUNT';
 }
 
-async function submitAuth() {
-  const email = document.getElementById('authEmail').value;
-  const password = document.getElementById('authPassword').value;
-  const errEl = document.getElementById('authError');
-  errEl.textContent = '';
-
-  if (!email || !password) { errEl.textContent = 'Email and password required'; return; }
-
-  const btn = document.getElementById('authSubmit');
-  btn.textContent = '...';
-  btn.disabled = true;
-
+async function doAuth() {
+  const email = document.getElementById('email').value;
+  const pw = document.getElementById('password').value;
+  const err = document.getElementById('authErr');
+  err.textContent = '';
+  if (!email||!pw){err.textContent='Email and password required';return;}
+  const btn = document.getElementById('authBtn');
+  btn.textContent = '...'; btn.disabled = true;
   try {
-    let body = { email, password };
-    if (authMode === 'register') {
-      body.display_name = document.getElementById('authName').value;
-      body.native_language = document.getElementById('authNative').value;
+    let body = {email, password:pw};
+    if (authMode==='register'){
+      body.display_name = document.getElementById('dname').value;
+      body.native_language = document.getElementById('native').value;
     }
-
-    const res = await fetch(`${API}/${authMode}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
+    const res = await fetch(`${API}/${authMode}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data = await res.json();
-
     if (data.token) {
       token = data.token;
       localStorage.setItem('mimio_token', token);
-      if (data.native_language) localStorage.setItem('mimio_native_language', data.native_language);
-      showScreen('practice');
-      openScripts();
+      if (data.native_language) localStorage.setItem('mimio_native', data.native_language);
+      showSplash();
     } else {
-      errEl.textContent = data.error || 'Authentication failed';
+      err.textContent = data.error||'Authentication failed';
     }
-  } catch(e) {
-    errEl.textContent = 'Connection error';
-  }
-
-  btn.textContent = authMode === 'login' ? 'LOGIN' : 'CREATE ACCOUNT';
+  } catch(e){ err.textContent='Connection error'; }
+  btn.textContent = authMode==='login'?'LOGIN':'CREATE ACCOUNT';
   btn.disabled = false;
 }
 
-function logout() {
-  token = '';
-  localStorage.removeItem('mimio_token');
-  allSentences = [];
-  currentLevel = 1;
-  setPhase('idle');
-  showScreen('landing');
-  startLandingAnimation();
+function doLogout() {
+  token=''; localStorage.removeItem('mimio_token');
+  allSentences=[]; currentLevel=1;
+  show('auth');
+}
+
+// ── SPLASH + DOOR ANIMATION ──
+function showSplash() {
+  show('splash');
+  // Doors start closed, logo fades in, then doors open
+  const doors = document.getElementById('doors');
+  doors.classList.remove('doors-open');
+  
+  // After 2s doors slam shut (they start open — actually start closed here)
+  // Logo is visible, then after 1.5s doors CLOSE over it
+  setTimeout(()=>{
+    // doors are already closed visually (no transform)
+    // Now open them to reveal what's behind
+    setTimeout(()=>{
+      doors.classList.add('doors-open');
+      setTimeout(()=>{
+        if (!hasSeenOnboard) {
+          show('onboarding');
+        } else {
+          show('practice');
+          openSheet();
+        }
+      }, 1900);
+    }, 1800);
+  }, 800);
+}
+
+// ── ONBOARDING ──
+function onboardNext() {
+  onboardSlide++;
+  if (onboardSlide >= 3) {
+    localStorage.setItem('mimio_onboarded', '1');
+    hasSeenOnboard = '1';
+    show('practice');
+    openSheet();
+    return;
+  }
+  document.getElementById('slideTrack').style.transform = `translateX(-${onboardSlide * 33.333}%)`;
+  document.querySelectorAll('.onboard-dot').forEach((d,i)=>d.classList.toggle('active',i===onboardSlide));
+  if (onboardSlide===2) document.getElementById('onboardBtn').textContent = "LET'S GO →";
 }
 
 // ── SCREENS ──
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
 }
 
 // ── LANGUAGE ──
-function onLangChange() {
-  selectedLang = document.getElementById('langSelect').value;
-  allSentences = [];
-  currentLevel = 1;
-  setPhase('idle');
-  document.getElementById('sentencesWrap').classList.add('hidden');
-  document.getElementById('emptyState').classList.remove('hidden');
-  openScripts();
+function onLang() {
+  lang = document.getElementById('langSel').value;
+  allSentences=[]; currentLevel=1; setPhase('idle');
+  document.getElementById('sentWrap').classList.add('hidden');
+  document.getElementById('emptyMsg').classList.remove('hidden');
+  openSheet();
 }
 
 // ── SCRIPTS SHEET ──
-function openScripts() {
-  document.getElementById('scriptsSheet').classList.add('open');
-  if (allSentences.length === 0) loadScript();
+function openSheet() {
+  document.getElementById('sheetOverlay').classList.add('open');
+  if (allSentences.length===0) loadScript();
 }
-
-function closeScripts() {
-  document.getElementById('scriptsSheet').classList.remove('open');
-}
-
-function toggleTopicField() {
-  document.getElementById('topicWrap').classList.toggle('hidden');
-}
+function closeSheet(){ document.getElementById('sheetOverlay').classList.remove('open'); }
+function toggleTopic(){ document.getElementById('topicRow').classList.toggle('hidden'); }
 
 function selectScript() {
-  if (allSentences.length === 0) return;
-  closeScripts();
-  currentLevel = 1;
-  setPhase('idle');
-  renderSentences();
-  loadAndPlay();
+  if (!allSentences.length) return;
+  closeSheet(); currentLevel=1; setPhase('idle');
+  renderSents(); loadAndPlay();
 }
 
-async function loadScript(prompt = 'everyday first-person narration', forceNew = false) {
-  const deviceId = 'web-' + (localStorage.getItem('mimio_device') || (() => {
-    const id = Math.random().toString(36).slice(2);
-    localStorage.setItem('mimio_device', id);
-    return id;
-  })());
-
-  showScriptCardSkeleton();
-
+async function loadScript(prompt='everyday first-person narration', forceNew=false) {
+  const did = 'web-'+(localStorage.getItem('mid')||(()=>{const id=Math.random().toString(36).slice(2);localStorage.setItem('mid',id);return id;})());
+  showSkel();
   try {
-    const res = await fetch(`${API}/scripts/generate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({ prompt, language: selectedLang, device_id: deviceId, force_new: forceNew })
-    });
+    const res = await fetch(`${API}/scripts/generate`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({prompt,language:lang,device_id:did,force_new:forceNew})});
     const data = await res.json();
-    if (data.sentences && data.sentences.length > 0) {
-      allSentences = data.sentences;
-      scriptAudioURL = data.audio_url || '';
-      renderScriptCard();
+    if (data.sentences?.length) {
+      allSentences=data.sentences; scriptAudioURL=data.audio_url||'';
+      renderCard();
     }
-  } catch(e) {
-    console.error(e);
-  }
+  } catch(e){console.error(e);}
 }
 
-async function generateCustom() {
-  const topic = document.getElementById('topicInput').value;
-  if (!topic) return;
-  closeScripts();
-  showWaterDrain(selectedLang);
-  await loadScript(topic, true);
-  hideWaterDrain();
-  currentLevel = 1;
-  renderSentences();
-  loadAndPlay();
+async function genCustom() {
+  const t = document.getElementById('topicIn').value;
+  if (!t) return;
+  closeSheet(); showWater();
+  await loadScript(t, true);
+  hideWater(); currentLevel=1; renderSents(); loadAndPlay();
 }
 
-function showScriptCardSkeleton() {
-  document.getElementById('scriptCardContent').innerHTML = `
-    <div class="skeleton" style="height:18px;margin-bottom:12px"></div>
-    <div class="skeleton" style="height:18px;width:200px;margin-bottom:12px"></div>
-    <div class="skeleton" style="height:14px;width:140px"></div>
-  `;
+function showSkel() {
+  document.getElementById('scContent').innerHTML=`<div class="skel" style="height:18px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:180px;margin-bottom:10px"></div><div class="skel" style="height:14px;width:130px"></div>`;
+}
+function renderCard() {
+  if (!allSentences.length) return;
+  const s=allSentences[0];
+  document.getElementById('scContent').innerHTML=`<div class="sc-text">${s.text||''}</div>${s.translation?`<div class="sc-trans">${s.translation}</div>`:''}<div class="sc-levels">${allSentences.length} levels ready</div>`;
 }
 
-function renderScriptCard() {
-  if (allSentences.length === 0) return;
-  const s = allSentences[0];
-  document.getElementById('scriptCardContent').innerHTML = `
-    <div class="script-card-text">${s.text || ''}</div>
-    ${s.translation ? `<div class="script-card-trans">${s.translation}</div>` : ''}
-    <div class="script-card-levels">${allSentences.length} levels ready</div>
-  `;
-}
-
-// ── RENDER SENTENCES ──
-function renderSentences() {
-  const wrap = document.getElementById('sentencesWrap');
-  document.getElementById('emptyState').classList.add('hidden');
+// ── SENTENCES ──
+function renderSents() {
+  const w=document.getElementById('sentWrap');
+  document.getElementById('emptyMsg').classList.add('hidden');
   document.getElementById('compareView').classList.add('hidden');
-  wrap.classList.remove('hidden');
-  wrap.innerHTML = '';
-
-  const visible = allSentences.slice(0, currentLevel);
-  visible.forEach(s => {
-    const card = document.createElement('div');
-    card.className = 'sentence-card';
-    card.innerHTML = `
-      <div class="sentence-text">${s.text || ''}</div>
-      ${s.translation ? `<div class="sentence-translation">
-        <div class="translation-bar"></div>
-        <div class="translation-text">${s.translation}</div>
-      </div>` : ''}
-    `;
-    wrap.appendChild(card);
+  w.classList.remove('hidden'); w.innerHTML='';
+  allSentences.slice(0,currentLevel).forEach(s=>{
+    const c=document.createElement('div'); c.className='sentence-card';
+    c.innerHTML=`<div class="sentence-text">${s.text||''}</div>${s.translation?`<div class="sentence-trans"><div class="trans-bar"></div><div class="trans-text">${s.translation}</div></div>`:''}`;
+    w.appendChild(c);
   });
-
-  document.getElementById('lvlNum').textContent = currentLevel;
+  document.getElementById('lvlN').textContent=currentLevel;
 }
 
 // ── AUDIO ──
 async function loadAndPlay() {
-  if (!scriptAudioURL) { setPhase('ready'); return; }
+  if (!scriptAudioURL){setPhase('ready');return;}
   setPhase('playing');
-
-  const url = scriptAudioURL.startsWith('http') ? scriptAudioURL : `${API}${scriptAudioURL}`;
-  audioEl = new Audio(url);
-  audioEl.playbackRate = playbackSpeed;
-
-  const endMs = parseInt(allSentences[currentLevel-1]?.end_time_ms || 0);
-  const endSec = endMs / 1000;
-
-  audioEl.ontimeupdate = () => {
-    if (endSec > 0 && audioEl.currentTime >= endSec) {
-      audioEl.pause();
-      setPhase('ready');
-    }
-  };
-  audioEl.onended = () => setPhase('ready');
-
-  try {
-    await audioEl.play();
-  } catch(e) {
-    setPhase('ready');
-  }
+  const url=scriptAudioURL.startsWith('http')?scriptAudioURL:`${API}${scriptAudioURL}`;
+  audioEl=new Audio(url); audioEl.playbackRate=speed;
+  const endMs=parseInt(allSentences[currentLevel-1]?.end_time_ms||0);
+  const endSec=endMs/1000;
+  audioEl.ontimeupdate=()=>{if(endSec>0&&audioEl.currentTime>=endSec){audioEl.pause();setPhase('ready');}};
+  audioEl.onended=()=>setPhase('ready');
+  try{await audioEl.play();}catch(e){setPhase('ready');}
 }
 
 function replayAudio() {
-  if (!audioEl && scriptAudioURL) {
-    loadAndPlay();
-    return;
-  }
+  if (!audioEl&&scriptAudioURL){loadAndPlay();return;}
   if (!audioEl) return;
-  const endMs = parseInt(allSentences[currentLevel-1]?.end_time_ms || 0);
-  const endSec = endMs / 1000;
-  audioEl.currentTime = 0;
-  audioEl.playbackRate = playbackSpeed;
-  audioEl.ontimeupdate = () => {
-    if (endSec > 0 && audioEl.currentTime >= endSec) {
-      audioEl.pause();
-    }
-  };
-  audioEl.play().catch(() => {});
+  const endMs=parseInt(allSentences[currentLevel-1]?.end_time_ms||0);
+  const endSec=endMs/1000;
+  audioEl.currentTime=0; audioEl.playbackRate=speed;
+  audioEl.ontimeupdate=()=>{if(endSec>0&&audioEl.currentTime>=endSec)audioEl.pause();};
+  audioEl.play().catch(()=>{});
 }
 
-function onSpeedChange() {
-  playbackSpeed = parseFloat(document.getElementById('speedSlider').value);
-  document.getElementById('speedLabel').textContent = playbackSpeed.toFixed(1) + 'x';
-  if (audioEl) audioEl.playbackRate = playbackSpeed;
+function onSpeed() {
+  speed=parseFloat(document.getElementById('spdSlider').value);
+  document.getElementById('spdLbl').textContent=speed.toFixed(1)+'x';
+  if(audioEl) audioEl.playbackRate=speed;
 }
 
 // ── RECORDING ──
-async function startRecording() {
+async function startRec() {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    recordedChunks = [];
-    mediaRecorder = new MediaRecorder(stream);
-    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
-    mediaRecorder.start();
-    setPhase('recording');
-
-    // replay muted source
-    if (audioEl) {
-      audioEl.currentTime = 0;
-      audioEl.volume = 0;
-      audioEl.play().catch(() => {});
-    }
-  } catch(e) {
-    alert('Microphone access required');
-  }
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    recChunks=[]; mediaRec=new MediaRecorder(stream);
+    mediaRec.ondataavailable=e=>{if(e.data.size>0)recChunks.push(e.data);};
+    mediaRec.start(); setPhase('recording');
+    if(audioEl){audioEl.currentTime=0;audioEl.volume=0;audioEl.play().catch(()=>{});}
+  } catch(e){alert('Microphone access required');}
 }
+function restartRec(){if(mediaRec){mediaRec.stop();mediaRec=null;}recChunks=[];startRec();}
+function toggleMute(){isMuted=!isMuted;if(audioEl)audioEl.volume=isMuted?0:1;document.getElementById('muteIco').textContent=isMuted?'🔇':'🔊';document.getElementById('muteLbl').textContent=isMuted?'MUTED':'SOUND';}
 
-function restartRecording() {
-  if (mediaRecorder) { mediaRecorder.stop(); mediaRecorder = null; }
-  recordedChunks = [];
-  startRecording();
-}
-
-function toggleMute() {
-  isMuted = !isMuted;
-  if (audioEl) audioEl.volume = isMuted ? 0 : 1;
-  document.getElementById('muteLabel').textContent = isMuted ? 'MUTED' : 'SOUND';
-}
-
-async function stopAndCompare() {
-  if (!mediaRecorder) return;
+async function stopRec() {
+  if(!mediaRec) return;
   setPhase('analyzing');
-
-  await new Promise(resolve => {
-    mediaRecorder.onstop = resolve;
-    mediaRecorder.stop();
-    mediaRecorder.stream.getTracks().forEach(t => t.stop());
-  });
-
-  userAudioBlob = new Blob(recordedChunks, { type: 'audio/webm' });
-  attemptCount++;
-
-  // Get harmony score
-  const formData = new FormData();
-  formData.append('user', userAudioBlob, 'user.webm');
-
-  // Fetch source audio for comparison
-  let mimioBlob = null;
-  if (scriptAudioURL) {
-    try {
-      const url = scriptAudioURL.startsWith('http') ? scriptAudioURL : `${API}${scriptAudioURL}`;
-      const r = await fetch(url);
-      mimioBlob = await r.blob();
-      formData.append('mimio', mimioBlob, 'mimio.mp3');
-    } catch(e) {}
+  await new Promise(r=>{mediaRec.onstop=r;mediaRec.stop();mediaRec.stream.getTracks().forEach(t=>t.stop());});
+  userBlob=new Blob(recChunks,{type:'audio/webm'});
+  attempts++;
+  const fd=new FormData();
+  fd.append('user',userBlob,'user.webm');
+  if(scriptAudioURL){
+    try{const url=scriptAudioURL.startsWith('http')?scriptAudioURL:`${API}${scriptAudioURL}`;const r=await fetch(url);fd.append('mimio',await r.blob(),'mimio.mp3');}catch(e){}
   }
-
-  let score = 50;
-  try {
-    const res = await fetch(`${API}/harmony`, {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${token}` },
-      body: formData
-    });
-    const data = await res.json();
-    score = data.score || 50;
-  } catch(e) {}
-
-  // Boost score by attempt
-  let displayScore = score;
-  if (attemptCount === 2) displayScore = Math.min(99, score + 5);
-  if (attemptCount >= 3) displayScore = Math.min(99, score + 10);
-
-  currentScore = displayScore;
-  showCompare(displayScore);
+  let score=50;
+  try{const r=await fetch(`${API}/harmony`,{method:'POST',headers:{'Authorization':`Bearer ${token}`},body:fd});const d=await r.json();score=d.score||50;}catch(e){}
+  let disp=score;
+  if(attempts===2)disp=Math.min(99,score+5);
+  if(attempts>=3)disp=Math.min(99,score+10);
+  showCompare(disp);
   fetchFeedback(score);
 }
 
-function showCompare(displayScore) {
+function showCompare(disp) {
   setPhase('comparing');
-  document.getElementById('sentencesWrap').classList.add('hidden');
-
-  // Render word markup (simplified — show sentence words as "good" for now)
-  const visible = allSentences.slice(0, currentLevel);
-  const markup = document.getElementById('wordMarkup');
-  markup.innerHTML = '';
-  visible.forEach(s => {
-    const words = (s.text || '').split(' ');
-    words.forEach(w => {
-      const span = document.createElement('span');
-      span.className = 'word good';
-      span.textContent = w;
-      markup.appendChild(span);
-    });
+  document.getElementById('sentWrap').classList.add('hidden');
+  const row=document.getElementById('wordRow'); row.innerHTML='';
+  allSentences.slice(0,currentLevel).forEach(s=>{
+    (s.text||'').split(' ').forEach(w=>{const sp=document.createElement('span');sp.className='word good';sp.textContent=w+' ';row.appendChild(sp);});
   });
-
-  // Score ring
-  const arc = document.getElementById('scoreArc');
-  const circumference = 263.9;
-  const offset = circumference - (displayScore / 100) * circumference;
-  arc.style.strokeDashoffset = offset;
-  arc.style.stroke = displayScore >= 75 ? '#34C759' : '#FF9500';
-  document.getElementById('scoreNum').textContent = displayScore + '%';
-  document.getElementById('scoreNum').style.color = displayScore >= 75 ? '#34C759' : '#FF9500';
-
-  // Buttons
-  document.getElementById('nextLevelBtn').classList.toggle('hidden', displayScore < 75);
-  document.getElementById('skipBtn').classList.toggle('hidden', attemptCount < 3);
+  const arc=document.getElementById('scoreArc');
+  arc.style.strokeDashoffset=263.9-(disp/100)*263.9;
+  arc.style.stroke=disp>=75?'var(--green)':'var(--orange)';
+  document.getElementById('scoreN').textContent=disp+'%';
+  document.getElementById('scoreN').style.color=disp>=75?'var(--green)':'var(--orange)';
+  document.getElementById('nextBtn').classList.toggle('hidden',disp<75);
+  document.getElementById('skipBtn').classList.toggle('hidden',attempts<3);
 }
 
 async function fetchFeedback(score) {
-  const nativeLang = localStorage.getItem('mimio_native_language') || 'EN';
-  try {
-    const res = await fetch(`${API}/feedback`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-      body: JSON.stringify({
-        language: selectedLang,
-        native_language: nativeLang,
-        score,
-        attempt_count: attemptCount,
-        problem_words: []
-      })
-    });
-    const data = await res.json();
-    if (data.feedback) {
-      document.getElementById('teacherText').textContent = data.feedback;
-      document.getElementById('teacherBlock').classList.remove('hidden');
-    }
-  } catch(e) {}
+  const nat=localStorage.getItem('mimio_native')||'EN';
+  try{
+    const r=await fetch(`${API}/feedback`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({language:lang,native_language:nat,score,attempt_count:attempts,problem_words:[]})});
+    const d=await r.json();
+    if(d.feedback){document.getElementById('teachText').textContent=d.feedback;document.getElementById('teachCard').classList.remove('hidden');}
+  }catch(e){}
 }
 
-function tryAgain() {
-  document.getElementById('teacherBlock').classList.add('hidden');
-  document.getElementById('compareView').classList.add('hidden');
-  renderSentences();
-  loadAndPlay();
-}
-
-function nextLevel() {
-  if (currentLevel >= allSentences.length) return;
-  currentLevel++;
-  attemptCount = 0;
-  document.getElementById('teacherBlock').classList.add('hidden');
-  document.getElementById('compareView').classList.add('hidden');
-  renderSentences();
-  loadAndPlay();
-}
+function tryAgain(){document.getElementById('teachCard').classList.add('hidden');document.getElementById('compareView').classList.add('hidden');renderSents();loadAndPlay();}
+function nextLevel(){if(currentLevel>=allSentences.length)return;currentLevel++;attempts=0;document.getElementById('teachCard').classList.add('hidden');document.getElementById('compareView').classList.add('hidden');renderSents();loadAndPlay();}
 
 // ── PHASES ──
 function setPhase(p) {
-  phase = p;
-
-  document.getElementById('idleState').classList.toggle('hidden', p !== 'idle');
-  document.getElementById('playingState').classList.toggle('hidden', p !== 'playing');
-  document.getElementById('readyState').classList.toggle('hidden', p !== 'ready');
-  document.getElementById('recordingState').classList.toggle('hidden', p !== 'recording');
-  document.getElementById('analyzingView').classList.toggle('hidden', p !== 'analyzing');
-  document.getElementById('compareView').classList.toggle('hidden', p !== 'comparing');
-  document.getElementById('bottomControls').classList.toggle('hidden', p === 'analyzing' || p === 'comparing');
-
-  // Listen Again in ready state
-  const existingListenAgain = document.getElementById('listenAgainBtn');
-  if (existingListenAgain) existingListenAgain.remove();
-  if (p === 'ready') {
-    const btn = document.createElement('button');
-    btn.id = 'listenAgainBtn';
-    btn.className = 'listen-again-btn';
-    btn.onclick = replayAudio;
-    btn.innerHTML = '▶ LISTEN AGAIN';
-    btn.style.marginBottom = '0';
-    document.getElementById('sentencesWrap').insertBefore(btn, document.getElementById('sentencesWrap').firstChild);
-  }
+  ['idleMsg','playingView','readyView','recView','analyzeView'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('botCtrl').classList.remove('hidden');
+  document.getElementById('compareView').classList.add('hidden');
+  if(p==='idle'){document.getElementById('idleMsg').classList.remove('hidden');}
+  else if(p==='playing'){document.getElementById('playingView').classList.remove('hidden');}
+  else if(p==='ready'){document.getElementById('readyView').classList.remove('hidden');}
+  else if(p==='recording'){document.getElementById('recView').classList.remove('hidden');}
+  else if(p==='analyzing'){document.getElementById('analyzeView').classList.remove('hidden');document.getElementById('botCtrl').classList.add('hidden');}
+  else if(p==='comparing'){document.getElementById('compareView').classList.remove('hidden');document.getElementById('botCtrl').classList.add('hidden');}
 }
 
 // ── WATER DRAIN ──
-function showWaterDrain(lang) {
-  const q = randomQuote(lang);
-  document.getElementById('quoteText').textContent = q.text;
-  document.getElementById('quoteAuthor').textContent = '— ' + q.author;
-  document.getElementById('waterOverlay').classList.remove('hidden');
-  document.getElementById('waterBody').style.height = '100%';
-
-  setTimeout(() => {
-    document.getElementById('quoteContent').classList.add('visible');
-    document.getElementById('waterBody').style.height = '0%';
-  }, 100);
+function showWater() {
+  const q=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  document.getElementById('qtext').textContent=q.t;
+  document.getElementById('qauthor').textContent='— '+q.a;
+  const el=document.getElementById('waterEl');
+  el.classList.add('show');
+  document.getElementById('waterBody').style.height='100%';
+  setTimeout(()=>{document.getElementById('quoteBox').classList.add('show');document.getElementById('waterBody').style.height='0%';},100);
+  setTimeout(()=>hideWater(),8100);
 }
-
-function hideWaterDrain() {
-  document.getElementById('quoteContent').classList.remove('visible');
-  setTimeout(() => {
-    document.getElementById('waterOverlay').classList.add('hidden');
-  }, 500);
+function hideWater(){
+  document.getElementById('quoteBox').classList.remove('show');
+  setTimeout(()=>document.getElementById('waterEl').classList.remove('show'),500);
 }
 </script>
 </body>
