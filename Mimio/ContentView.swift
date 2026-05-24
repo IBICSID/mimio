@@ -87,7 +87,7 @@ struct ContentView: View {
     let borderColor      = Color(hex: "#1a2535")
     let textColor        = Color.white
     let mutedColor       = Color(hex: "#475569")
-    let greenColor       = Color(hex: "#22c55e")
+    let greenColor       = Color(hex: "#34C759")
     let redColor         = Color(hex: "#ef4444")
     let blueColor        = Color(hex: "#3D8EF0")   // brighter blue
     let translationColor = Color(hex: "#7EB8F7")   // light blue for translations
@@ -115,7 +115,15 @@ struct ContentView: View {
     // MARK: - Body
     var body: some View {
         ZStack {
-            bgColor.ignoresSafeArea()
+            LinearGradient(
+                colors: [Color(hex: "#0A0A1A"), Color(hex: "#0D1B2A")],
+                startPoint: .top, endPoint: .bottom
+            )
+            .ignoresSafeArea()
+            Rectangle()
+                .fill(Color.white.opacity(0.02))
+                .blendMode(.overlay)
+                .ignoresSafeArea()
             VStack(spacing: 0) {
                 headerView
                 scriptAreaView
@@ -212,9 +220,9 @@ struct ContentView: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("MIMIO")
-                    .font(.system(size: 18, weight: .black, design: .monospaced))
+                    .font(.system(size: 26, weight: .black, design: .monospaced))
                     .foregroundColor(accentColor)
-                    .tracking(5)
+                    .tracking(4)
                 Text("hear yourself, clearer")
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundColor(translationColor)
@@ -253,20 +261,23 @@ struct ContentView: View {
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(accentColor.opacity(0.45), lineWidth: 1))
                 .cornerRadius(12)
             }
-            // LVL badge — solid blue pill
+            // LVL badge — gradient blue pill with glow
             VStack(spacing: 0) {
                 Text("LVL")
                     .font(.system(size: 7, weight: .bold, design: .monospaced))
                     .foregroundColor(.white)
                     .tracking(1)
                 Text("\(currentLevel)")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .font(.system(size: 14, weight: .bold, design: .monospaced))
                     .foregroundColor(.white)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(blueColor)
+            .background(
+                LinearGradient(colors: [blueColor, Color(hex: "#2D6FD4")], startPoint: .top, endPoint: .bottom)
+            )
             .cornerRadius(8)
+            .shadow(color: .blue.opacity(0.5), radius: 8)
             .padding(.horizontal, 10)
             .animation(.easeInOut(duration: 0.3), value: currentLevel)
             Button {
@@ -276,7 +287,7 @@ struct ContentView: View {
                     Image(systemName: "text.alignleft").font(.system(size: 11))
                     Text("Scripts").font(.system(size: 11, design: .monospaced))
                 }
-                .foregroundColor(accentColor)
+                .foregroundColor(.white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
                 .background(surfaceColor)
@@ -295,7 +306,11 @@ struct ContentView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
         .background(surfaceColor)
-        .overlay(Rectangle().frame(height: 1).foregroundColor(blueColor), alignment: .bottom)
+        .overlay(
+            LinearGradient(colors: [blueColor, accentColor], startPoint: .leading, endPoint: .trailing)
+                .frame(height: 1.5),
+            alignment: .bottom
+        )
     }
 
     // MARK: - Script area
@@ -326,12 +341,15 @@ struct ContentView: View {
                         HStack(spacing: 5) {
                             Image(systemName: "play.circle")
                                 .font(.system(size: 13))
-                                .foregroundColor(blueColor)
+                                .foregroundColor(accentColor)
                             Text("LISTEN AGAIN")
                                 .font(.system(size: 9, weight: .bold, design: .monospaced))
                                 .tracking(1)
-                                .foregroundColor(.white)
+                                .foregroundColor(accentColor)
                         }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .overlay(Capsule().stroke(accentColor, lineWidth: 1.5))
                     }
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.horizontal, 20)
@@ -372,12 +390,15 @@ struct ContentView: View {
                         HStack(spacing: 5) {
                             Image(systemName: "play.circle")
                                 .font(.system(size: 13))
-                                .foregroundColor(blueColor)
+                                .foregroundColor(accentColor)
                             Text("LISTEN AGAIN")
                                 .font(.system(size: 9, weight: .bold, design: .monospaced))
                                 .tracking(1)
-                                .foregroundColor(.white)
+                                .foregroundColor(accentColor)
                         }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .overlay(Capsule().stroke(accentColor, lineWidth: 1.5))
                     }
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.top, 12)
@@ -408,12 +429,15 @@ struct ContentView: View {
                         HStack(spacing: 5) {
                             Image(systemName: "play.circle")
                                 .font(.system(size: 13))
-                                .foregroundColor(blueColor)
+                                .foregroundColor(accentColor)
                             Text("LISTEN AGAIN")
                                 .font(.system(size: 9, weight: .bold, design: .monospaced))
                                 .tracking(1)
-                                .foregroundColor(.white)
+                                .foregroundColor(accentColor)
                         }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .overlay(Capsule().stroke(accentColor, lineWidth: 1.5))
                     }
                 }
                 .padding(.horizontal, 20)
@@ -595,6 +619,7 @@ struct ContentView: View {
                 SpeedSliderView(speed: $playbackSpeed, tintColor: accentColor, mutedColor: mutedColor)
                     .frame(maxWidth: .infinity)
                 PulsingRecordButton(color: greenColor, size: 72) { startRecording() }
+                    .shadow(color: greenColor.opacity(0.5), radius: 16)
                 Text("YOUR TURN")
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                     .foregroundColor(greenColor)
@@ -1165,7 +1190,7 @@ struct ContentView: View {
                     let translation = sentence["translation"] ?? ""
                     VStack(alignment: .leading, spacing: 10) {
                         Text(text)
-                            .font(.system(size: 22, weight: .semibold, design: .monospaced))
+                            .font(.system(size: 24, weight: .bold, design: .monospaced))
                             .foregroundColor(.white)
                             .tracking(0.3)
                             .lineSpacing(4)
@@ -1176,16 +1201,24 @@ struct ContentView: View {
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(0.05))
+                    .background(
+                        LinearGradient(
+                            colors: [Color(hex: "#1A1A3E").opacity(0.8), Color(hex: "#0D1B2A").opacity(0.6)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
                     .cornerRadius(12)
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(blueColor, lineWidth: 1.5))
                     .overlay(
                         HStack(spacing: 0) {
-                            blueColor.frame(width: 3)
+                            accentColor.frame(width: 4)
                             Spacer()
                         }
                         .cornerRadius(12),
                         alignment: .leading
                     )
+                    .shadow(color: .black.opacity(0.4), radius: 12, x: 0, y: 6)
                 }
             }
         }
@@ -1259,6 +1292,8 @@ struct PulsingRecordButton: View {
                     .scaleEffect(pulsing ? 1.08 : 0.93)
                     .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true).delay(0.15), value: pulsing)
                 Circle().fill(color).frame(width: size, height: size)
+                    .scaleEffect(pulsing ? 1.05 : 1.0)
+                    .animation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true), value: pulsing)
                 Image(systemName: "mic.fill")
                     .font(.system(size: size * 0.36))
                     .foregroundColor(.white)
