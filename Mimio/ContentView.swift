@@ -397,7 +397,7 @@ struct ContentView: View {
                 // ── LISTEN AGAIN ─────────────────────────────────────
                 HStack {
                     Spacer()
-                    Button { playMimio() } label: {
+                    Button { replayAudio() } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "play.circle")
                                 .font(.system(size: 13))
@@ -547,6 +547,15 @@ struct ContentView: View {
                     }
                     .transition(.scale.combined(with: .opacity))
                 }
+            }
+            // Skip after 3 attempts regardless of score
+            if attemptCount >= 3 {
+                Button { nextLevel() } label: {
+                    Text("skip →")
+                        .font(.system(size: 13, design: .monospaced))
+                        .foregroundColor(mutedColor)
+                }
+                .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity)
@@ -821,6 +830,9 @@ struct ContentView: View {
     // MARK: - Phase 1: Playback
     func playMimio() {
         guard let data = mimioAudioData else { return }
+        // Switch to .playback so iOS routes audio to speaker unconditionally
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+        try? AVAudioSession.sharedInstance().setActive(true)
         audioPlayer?.stop()
         audioPlayer = try? AVAudioPlayer(data: data)
         audioPlayer?.enableRate = true
@@ -840,17 +852,25 @@ struct ContentView: View {
     }
 
     /// Replay TTS audio at current speed without changing phase.
-    /// Used by the LISTEN AGAIN button in ready/recording phases.
+    /// Stops at currentEndTimeSec so it respects the current level boundary.
     func replayAudio() {
-        guard let data = mimioAudioData else { return }
+        let endSec = currentEndTimeSec
+        guard let data = mimioAudioData, endSec > 0 else { return }
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+        try? AVAudioSession.sharedInstance().setActive(true)
         audioPlayer?.stop()
         audioPlayer = try? AVAudioPlayer(data: data)
         audioPlayer?.enableRate = true
-        audioPlayer?.volume = 1   // always audible when user explicitly asks
+        audioPlayer?.volume = 1
         audioPlayer?.rate = Float(playbackSpeed)
-        audioPlayer?.currentTime = 0   // start from beginning of full-script file
+        audioPlayer?.currentTime = 0
         audioPlayer?.play()
         sourcePosition = 0
+        // Stop at sentence boundary without changing phase
+        let stopDelay = endSec / Double(playbackSpeed)
+        DispatchQueue.main.asyncAfter(deadline: .now() + stopDelay) { [self] in
+            audioPlayer?.stop()
+        }
     }
 
     // MARK: - Phase 3: Recording
@@ -866,6 +886,9 @@ struct ContentView: View {
             AVNumberOfChannelsKey: 1,
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
         ]
+        // Switch to .playAndRecord so mic is active while speaker plays muted guide
+        try? AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+        try? AVAudioSession.sharedInstance().setActive(true)
         audioRecorder = try? AVAudioRecorder(url: url, settings: settings)
         audioRecorder?.record()
 
@@ -1110,27 +1133,34 @@ struct ContentView: View {
         return sentences
     }
 
-    /// Renders script + translation interleaved sentence-by-sentence.
-    /// Falls back to stacked blocks if sentence counts don't match.
+    /// Renders ALL sentences 1…currentLevel stacked as cards.
+    /// Each card: target text (white, semibold) + translation (light blue, left border).
     @ViewBuilder
     private func interleavedScriptContent(targetColor: Color) -> some View {
-        let targets      = splitIntoSentences(scriptText)
-        let translations = splitIntoSentences(scriptTranslation)
-        let canInterleave = !scriptTranslation.isEmpty
-            && !targets.isEmpty
-            && targets.count == translations.count
+        let visibleSentences = Array(allSentences.prefix(currentLevel))
 
         VStack(alignment: .leading, spacing: 14) {
-            if canInterleave {
-                ForEach(Array(targets.enumerated()), id: \.offset) { i, sentence in
+            if visibleSentences.isEmpty {
+                // Fallback — allSentences not yet loaded
+                Text(scriptText)
+                    .font(.system(size: 22, weight: .semibold, design: .monospaced))
+                    .foregroundColor(targetColor)
+                    .lineSpacing(8)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                ForEach(Array(visibleSentences.enumerated()), id: \.offset) { i, sentence in
+                    let text        = sentence["text"] ?? ""
+                    let translation = sentence["translation"] ?? ""
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(sentence)
-                            .font(.system(size: 26, weight: .semibold, design: .monospaced))
+                        Text(text)
+                            .font(.system(size: 22, weight: .semibold, design: .monospaced))
                             .foregroundColor(.white)
                             .tracking(0.3)
                             .lineSpacing(4)
                             .fixedSize(horizontal: false, vertical: true)
-                        translationBlock(translations[i])
+                        if !translation.isEmpty {
+                            translationBlock(translation)
+                        }
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1144,15 +1174,6 @@ struct ContentView: View {
                         .cornerRadius(12),
                         alignment: .leading
                     )
-                }
-            } else {
-                Text(scriptText)
-                    .font(.system(size: 22, weight: .semibold, design: .monospaced))
-                    .foregroundColor(targetColor)
-                    .lineSpacing(8)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !scriptTranslation.isEmpty {
-                    translationBlock(scriptTranslation)
                 }
             }
         }
