@@ -8,216 +8,218 @@
 <meta name="theme-color" content="#0A0F1E">
 <title>MIMIO — hear yourself, clearer</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-:root {
-  --navy:#0A0F1E; --surface:#0d1421; --border:#1a2535;
-  --gold:#C9A44C; --gold-light:#E8C87A; --stone:#C4A882;
-  --orange:#FF9500; --blue:#3D8EF0; --blue-light:#7EB8F7;
-  --green:#34C759; --red:#ef4444; --muted:#475569;
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --navy:#0A0F1E;--surface:#0d1421;--border:#1a2535;
+  --gold:#C9A44C;--gold-light:#E8C87A;--stone:#C4A882;
+  --orange:#FF9500;--blue:#3D8EF0;--blue-light:#7EB8F7;
+  --green:#34C759;--red:#ef4444;--muted:#475569;
 }
-html,body { height:100%; background:var(--navy); color:white; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif; overflow:hidden; }
+html,body{height:100%;background:var(--navy);color:white;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;overflow:hidden;}
 
-/* Mountain background used everywhere */
-.mountain-bg {
-  position:absolute; inset:0;
-  background-image:url('https://dev.cubecast.app/mountain_door.jpg');
-  background-size:cover; background-position:center;
-  filter:brightness(0.3) blur(2px);
-  transform:scale(1.05);
-}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity 0.4s;}
+.screen.hidden{opacity:0;pointer-events:none;}
 
-/* Screens */
-.screen { position:absolute; inset:0; display:flex; flex-direction:column; opacity:1; transition:opacity 0.4s; }
-.screen.hidden { opacity:0; pointer-events:none; }
-.screen.slide-out-left { animation:slideOutLeft 0.4s forwards; }
-.screen.slide-in-right { animation:slideInRight 0.4s forwards; }
-@keyframes slideOutLeft { to { transform:translateX(-100%); opacity:0; } }
-@keyframes slideInRight { from { transform:translateX(100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+.mountain-bg{position:absolute;inset:0;background-image:url('https://dev.cubecast.app/mountain_door.jpg');background-size:cover;background-position:center;filter:brightness(0.3) blur(2px);transform:scale(1.05);}
 
-/* ── AUTH SCREEN ── */
-#auth { justify-content:center; padding:40px 28px; overflow-y:auto; }
-.auth-mountain { position:absolute; inset:0; }
-.auth-content { position:relative; z-index:2; }
-.auth-logo { text-align:center; margin-bottom:40px; }
-.auth-logo h1 { font-size:36px; font-weight:900; color:var(--gold); letter-spacing:8px; text-shadow:0 0 30px rgba(201,164,76,0.5); }
-.auth-logo p { font-size:11px; color:var(--stone); letter-spacing:3px; margin-top:6px; opacity:0.8; }
-.auth-logo .mime { font-size:48px; margin-bottom:12px; display:block; }
+/* ── AUTH ── */
+#auth{justify-content:center;padding:40px 28px;overflow-y:auto;}
+.auth-grad{position:absolute;inset:0;background:linear-gradient(180deg,#050818 0%,#0A1628 60%,#050818 100%);}
+.auth-content{position:relative;z-index:2;width:100%;max-width:420px;margin:auto;}
+.auth-logo{text-align:center;margin-bottom:36px;}
+.auth-logo .mime{font-size:52px;display:block;margin-bottom:10px;}
+.auth-logo h1{font-size:38px;font-weight:900;color:var(--gold);letter-spacing:8px;text-shadow:0 0 40px rgba(201,164,76,0.5);}
+.auth-logo p{font-size:11px;color:var(--stone);letter-spacing:3px;margin-top:6px;opacity:0.8;}
+.auth-card{background:rgba(13,20,33,0.9);border:1px solid rgba(201,164,76,0.25);border-radius:20px;padding:28px;backdrop-filter:blur(20px);}
+.auth-tabs{display:flex;margin-bottom:22px;border-bottom:1px solid rgba(201,164,76,0.15);}
+.auth-tab{flex:1;padding:11px;text-align:center;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;font-family:'SF Mono',monospace;}
+.auth-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.inp{width:100%;padding:14px 16px;background:rgba(255,255,255,0.07);border:1px solid rgba(201,164,76,0.2);border-radius:12px;color:white;font-size:15px;outline:none;transition:border-color 0.2s;margin-bottom:12px;}
+.inp:focus{border-color:var(--gold);}
+.inp::placeholder{color:rgba(255,255,255,0.3);}
+select.inp{appearance:none;}
+.submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--gold),#A8833A);border:none;border-radius:12px;color:var(--navy);font-size:15px;font-weight:800;cursor:pointer;letter-spacing:1px;margin-top:4px;font-family:'SF Mono',monospace;}
+.auth-err{color:var(--red);font-size:13px;text-align:center;min-height:18px;margin-bottom:8px;}
 
-.auth-card {
-  background:rgba(13,20,33,0.85);
-  border:1px solid rgba(201,164,76,0.3);
-  border-radius:20px; padding:28px;
-  backdrop-filter:blur(20px);
-}
-.auth-tabs { display:flex; margin-bottom:24px; border-bottom:1px solid rgba(201,164,76,0.2); }
-.auth-tab { flex:1; padding:12px; text-align:center; font-size:12px; font-weight:700; letter-spacing:2px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s; font-family:'SF Mono',monospace; }
-.auth-tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+/* ── LOGO REVEAL ── */
+#logoReveal{background:linear-gradient(180deg,#030510 0%,#080F20 50%,#030510 100%);justify-content:center;align-items:center;}
+.logo-center{position:relative;z-index:5;text-align:center;opacity:0;transition:opacity 1s;}
+.logo-center.show{opacity:1;}
+.logo-center h1{font-size:68px;font-weight:900;color:white;letter-spacing:14px;text-shadow:0 0 80px rgba(201,164,76,0.7);}
+.logo-center p{font-size:13px;color:var(--stone);letter-spacing:4px;margin-top:10px;opacity:0.8;}
 
-.input-field { width:100%; padding:14px 16px; background:rgba(255,255,255,0.07); border:1px solid rgba(201,164,76,0.2); border-radius:12px; color:white; font-size:15px; outline:none; transition:border-color 0.2s; margin-bottom:12px; }
-.input-field:focus { border-color:var(--gold); }
-.input-field::placeholder { color:rgba(255,255,255,0.3); }
-select.input-field { appearance:none; }
+/* Doors */
+.door-wrap{position:absolute;inset:0;display:flex;overflow:hidden;z-index:10;}
+.door-l,.door-r{width:50%;height:100%;background-size:cover;transition:transform 1.6s cubic-bezier(0.4,0,0.2,1);}
+.door-l{background-image:url('https://dev.cubecast.app/door_left.jpg');background-position:right center;}
+.door-r{background-image:url('https://dev.cubecast.app/door_right.jpg');background-position:left center;}
+.door-wrap.closed .door-l{transform:translateX(0);}
+.door-wrap.closed .door-r{transform:translateX(0);}
+.door-wrap.open .door-l{transform:translateX(-100%);}
+.door-wrap.open .door-r{transform:translateX(100%);}
 
-.submit-btn { width:100%; padding:16px; background:linear-gradient(135deg,var(--gold),#A8833A); border:none; border-radius:12px; color:var(--navy); font-size:15px; font-weight:800; cursor:pointer; letter-spacing:1px; margin-top:8px; font-family:'SF Mono',monospace; }
-.auth-error { color:var(--red); font-size:13px; text-align:center; min-height:20px; margin-bottom:8px; }
+/* Snow petals */
+.petals-wrap{position:absolute;inset:0;pointer-events:none;z-index:15;overflow:hidden;}
+.petal{position:absolute;top:-20px;font-size:18px;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0;}}
 
-/* ── SPLASH / LOGO REVEAL ── */
-#splash { justify-content:center; align-items:center; }
-.splash-logo { position:relative; z-index:5; text-align:center; }
-.splash-logo h1 { font-size:64px; font-weight:900; color:white; letter-spacing:12px; text-shadow:0 0 60px rgba(201,164,76,0.8); opacity:0; animation:fadeIn 1.2s 0.3s forwards; }
-.splash-logo p { font-size:14px; color:var(--stone); letter-spacing:4px; opacity:0; animation:fadeIn 1.2s 0.8s forwards; margin-top:8px; }
-@keyframes fadeIn { to { opacity:1; } }
+/* ── DEMO ── */
+#demo{background:linear-gradient(180deg,#080F20 0%,#0A1628 100%);}
+.demo-header{padding:16px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(201,164,76,0.15);}
+.demo-header h1{font-size:20px;font-weight:900;color:var(--gold);letter-spacing:4px;}
+.demo-badge{background:rgba(201,164,76,0.15);border:1px solid rgba(201,164,76,0.3);border-radius:8px;padding:4px 10px;font-size:10px;color:var(--gold);letter-spacing:1px;font-family:'SF Mono',monospace;}
+.demo-body{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:24px 20px;}
 
-/* Door animation */
-.door-container { position:absolute; inset:0; display:flex; overflow:hidden; z-index:10; }
-.door-left,.door-right { width:50%; height:100%; background-size:cover; transition:transform 1.8s cubic-bezier(0.4,0,0.2,1); }
-.door-left { background-image:url('https://dev.cubecast.app/door_left.jpg'); background-position:right center; }
-.door-right { background-image:url('https://dev.cubecast.app/door_right.jpg'); background-position:left center; }
-.doors-open .door-left { transform:translateX(-100%); }
-.doors-open .door-right { transform:translateX(100%); }
-.doors-closed .door-left { transform:translateX(0); }
-.doors-closed .door-right { transform:translateX(0); }
+/* Typewriter prompt */
+.demo-prompt{margin-bottom:20px;}
+.demo-prompt-label{font-size:10px;color:var(--muted);letter-spacing:2px;font-family:'SF Mono',monospace;margin-bottom:8px;}
+.demo-input-wrap{position:relative;}
+.demo-input{width:100%;padding:14px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(201,164,76,0.3);border-radius:12px;color:rgba(255,255,255,0.9);font-size:15px;font-family:'SF Mono',monospace;}
+.cursor{display:inline-block;width:2px;height:16px;background:var(--gold);animation:blink 0.7s infinite;vertical-align:middle;margin-left:2px;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
 
-/* ── ONBOARDING ── */
-#onboarding { }
-.onboard-slides { flex:1; display:flex; overflow:hidden; }
-.onboard-slide { min-width:100%; padding:60px 32px 40px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; }
-.onboard-slides-track { display:flex; transition:transform 0.4s ease; width:300%; }
-.onboard-icon { font-size:72px; margin-bottom:28px; }
-.onboard-title { font-size:28px; font-weight:800; color:var(--gold); letter-spacing:2px; margin-bottom:16px; line-height:1.2; }
-.onboard-desc { font-size:16px; color:rgba(255,255,255,0.75); line-height:1.7; max-width:300px; }
-.onboard-dots { display:flex; gap:8px; justify-content:center; padding:20px; }
-.onboard-dot { width:8px; height:8px; border-radius:50%; background:rgba(201,164,76,0.3); transition:all 0.3s; }
-.onboard-dot.active { background:var(--gold); transform:scale(1.3); }
-.onboard-next { margin:0 28px 48px; padding:18px; background:linear-gradient(135deg,var(--gold),#A8833A); border:none; border-radius:50px; color:var(--navy); font-size:16px; font-weight:800; cursor:pointer; letter-spacing:2px; font-family:'SF Mono',monospace; }
+/* Animated finger */
+.finger{position:absolute;font-size:32px;opacity:0;transition:all 0.5s;pointer-events:none;z-index:20;}
 
-/* ── PRACTICE SCREEN ── */
-#practice { }
-.header { display:flex; align-items:center; padding:14px 16px; background:rgba(13,20,33,0.9); border-bottom:1.5px solid; border-image:linear-gradient(90deg,var(--blue),var(--gold)) 1; gap:8px; flex-shrink:0; backdrop-filter:blur(10px); position:relative; z-index:2; }
-.header-brand h1 { font-size:18px; font-weight:900; color:var(--gold); letter-spacing:4px; }
-.header-brand p { font-size:9px; color:var(--blue-light); letter-spacing:1px; }
-.lang-select { padding:6px 10px; background:rgba(13,20,33,0.8); border:1px solid rgba(201,164,76,0.4); border-radius:10px; color:var(--gold); font-size:11px; font-weight:700; cursor:pointer; font-family:'SF Mono',monospace; }
-.lvl-badge { background:linear-gradient(180deg,var(--blue),#2D6FD4); border-radius:8px; padding:4px 8px; text-align:center; box-shadow:0 0 8px rgba(61,142,240,0.5); }
-.lvl-badge .ll { font-size:7px; font-weight:700; letter-spacing:1px; }
-.lvl-badge .ln { font-size:13px; font-weight:700; font-family:'SF Mono',monospace; }
-.scripts-btn { padding:6px 10px; background:rgba(13,20,33,0.8); border:1px solid var(--gold); border-radius:14px; color:white; font-size:10px; cursor:pointer; font-family:'SF Mono',monospace; flex-shrink:0; }
-.logout-btn { background:none; border:none; color:var(--muted); font-size:9px; letter-spacing:1px; cursor:pointer; font-family:'SF Mono',monospace; flex-shrink:0; }
+/* Demo gen button */
+.demo-gen-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--gold),#A8833A);border:none;border-radius:12px;color:var(--navy);font-size:14px;font-weight:800;letter-spacing:2px;font-family:'SF Mono',monospace;cursor:pointer;opacity:0;transition:opacity 0.5s;}
+.demo-gen-btn.show{opacity:1;}
 
-.script-area { flex:1; overflow-y:auto; padding:20px; position:relative; z-index:1; }
-.empty-state { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--muted); }
-.empty-state p { font-size:11px; font-weight:700; letter-spacing:3px; font-family:'SF Mono',monospace; }
+/* Demo script card */
+.demo-script{opacity:0;transition:opacity 0.8s;margin-top:16px;}
+.demo-script.show{opacity:1;}
+.demo-card{background:linear-gradient(135deg,rgba(26,26,62,0.9),rgba(13,27,42,0.8));border:1.5px solid rgba(201,164,76,0.4);border-radius:14px;padding:18px;position:relative;overflow:hidden;}
+.demo-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold);}
+.demo-sentence{font-size:20px;font-weight:700;color:white;font-family:'SF Mono',monospace;line-height:1.4;padding-left:8px;}
+.demo-trans{font-size:13px;color:var(--blue-light);padding-left:8px;margin-top:8px;}
 
-.sentence-card { background:linear-gradient(135deg,rgba(26,26,62,0.85),rgba(13,27,42,0.7)); border:1.5px solid rgba(61,142,240,0.5); border-radius:14px; padding:18px 18px 18px 22px; margin-bottom:14px; position:relative; box-shadow:0 6px 20px rgba(0,0,0,0.5); overflow:hidden; }
-.sentence-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--gold); border-radius:14px 0 0 14px; }
-.sentence-text { font-size:22px; font-weight:700; color:white; line-height:1.4; font-family:'SF Mono',monospace; margin-bottom:10px; }
-.sentence-trans { display:flex; gap:8px; align-items:flex-start; }
-.trans-bar { width:3px; background:var(--blue); border-radius:2px; flex-shrink:0; margin-top:3px; min-height:16px; }
-.trans-text { font-size:14px; color:var(--blue-light); line-height:1.5; }
+/* Demo score */
+.demo-score-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transition:opacity 0.8s;margin-top:12px;}
+.demo-score-wrap.show{opacity:1;}
+.demo-feedback{background:rgba(13,20,33,0.8);border:1px solid rgba(201,164,76,0.2);border-radius:10px;padding:12px;font-size:13px;line-height:1.6;color:rgba(255,255,255,0.85);text-align:center;}
+.demo-score-num{font-size:36px;font-weight:900;font-family:'SF Mono',monospace;}
 
-.bottom-controls { padding:16px 20px 36px; display:flex; flex-direction:column; align-items:center; gap:12px; flex-shrink:0; min-height:160px; position:relative; z-index:2; background:rgba(10,15,30,0.7); backdrop-filter:blur(10px); }
+/* Try it button */
+.try-it-wrap{position:absolute;bottom:40px;left:20px;right:20px;opacity:0;transition:opacity 0.8s;z-index:10;}
+.try-it-wrap.show{opacity:1;}
+.try-it-btn{width:100%;padding:18px;background:linear-gradient(135deg,var(--green),#28A745);border:none;border-radius:50px;color:white;font-size:16px;font-weight:800;letter-spacing:2px;cursor:pointer;font-family:'SF Mono',monospace;box-shadow:0 0 30px rgba(52,199,89,0.4);}
+.voice-note{text-align:center;font-size:11px;color:var(--stone);margin-top:10px;letter-spacing:1px;}
 
-.listen-again { display:flex; align-items:center; gap:5px; background:none; border:1.5px solid var(--gold); border-radius:20px; padding:5px 12px; color:var(--gold); font-size:9px; font-weight:700; letter-spacing:1px; cursor:pointer; font-family:'SF Mono',monospace; align-self:flex-end; }
+/* ── PRACTICE ── */
+#practice{}
+.header{display:flex;align-items:center;padding:13px 16px;background:rgba(13,20,33,0.92);border-bottom:1.5px solid;border-image:linear-gradient(90deg,var(--blue),var(--gold)) 1;gap:8px;flex-shrink:0;backdrop-filter:blur(10px);position:relative;z-index:2;}
+.hbrand{flex:1;}
+.hbrand h1{font-size:18px;font-weight:900;color:var(--gold);letter-spacing:4px;}
+.hbrand p{font-size:9px;color:var(--blue-light);letter-spacing:1px;}
+.lang-sel{padding:6px 10px;background:rgba(13,20,33,0.8);border:1px solid rgba(201,164,76,0.4);border-radius:10px;color:var(--gold);font-size:11px;font-weight:700;cursor:pointer;font-family:'SF Mono',monospace;}
+.lvl-badge{background:linear-gradient(180deg,var(--blue),#2D6FD4);border-radius:8px;padding:4px 9px;text-align:center;box-shadow:0 0 8px rgba(61,142,240,0.5);}
+.lvl-badge .ll{font-size:7px;font-weight:700;letter-spacing:1px;}
+.lvl-badge .ln{font-size:13px;font-weight:700;font-family:'SF Mono',monospace;}
+.scripts-btn{padding:6px 10px;background:rgba(13,20,33,0.8);border:1px solid var(--gold);border-radius:14px;color:white;font-size:10px;cursor:pointer;font-family:'SF Mono',monospace;flex-shrink:0;}
+.logout-btn{background:none;border:none;color:var(--muted);font-size:9px;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;flex-shrink:0;}
 
-.circle-btn { width:72px; height:72px; border-radius:50%; border:3px solid var(--orange); background:rgba(255,149,0,0.1); color:var(--orange); font-size:26px; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 0 14px rgba(255,149,0,0.4); }
-.circle-btn.green { border-color:var(--green); background:rgba(52,199,89,0.1); color:var(--green); box-shadow:0 0 20px rgba(52,199,89,0.5); animation:gpulse 1.1s ease-in-out infinite; }
-.circle-btn.red { border-color:var(--red); background:rgba(239,68,68,0.1); color:var(--red); width:78px; height:78px; animation:rpulse 0.72s ease-in-out infinite; }
-@keyframes gpulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
-@keyframes rpulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+.script-area{flex:1;overflow-y:auto;padding:20px;position:relative;z-index:1;}
+.empty-state{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);}
+.empty-state p{font-size:11px;font-weight:700;letter-spacing:3px;font-family:'SF Mono',monospace;}
 
-.speaker-wrap { display:flex; flex-direction:column; align-items:center; gap:8px; }
-.speaker-icon { font-size:40px; animation:spulse 1.3s ease-in-out infinite; }
-@keyframes spulse { 0%,100%{transform:scale(0.88);opacity:0.7;} 50%{transform:scale(1.1);opacity:1;} }
+.sent-card{background:linear-gradient(135deg,rgba(26,26,62,0.85),rgba(13,27,42,0.7));border:1.5px solid rgba(61,142,240,0.5);border-radius:14px;padding:18px 18px 18px 22px;margin-bottom:14px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.5);overflow:hidden;}
+.sent-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold);border-radius:14px 0 0 14px;}
+.sent-text{font-size:22px;font-weight:700;color:white;line-height:1.4;font-family:'SF Mono',monospace;margin-bottom:10px;}
+.sent-trans{display:flex;gap:8px;align-items:flex-start;}
+.trans-bar{width:3px;background:var(--blue);border-radius:2px;flex-shrink:0;margin-top:3px;min-height:16px;}
+.trans-txt{font-size:14px;color:var(--blue-light);line-height:1.5;}
 
-.speed-wrap { width:100%; }
-.speed-label { font-size:10px; color:var(--orange); letter-spacing:1px; text-align:center; margin-bottom:4px; font-family:'SF Mono',monospace; }
-.speed-row { display:flex; align-items:center; gap:8px; }
-.speed-row input[type=range] { flex:1; accent-color:var(--orange); }
-.emoji { font-size:12px; }
-
-.rec-controls { display:flex; align-items:flex-end; gap:24px; }
-.small-btn { display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; cursor:pointer; }
-.small-circle { width:44px; height:44px; border-radius:50%; border:1.5px solid rgba(71,85,105,0.5); display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--muted); }
-.small-btn span { font-size:8px; color:var(--muted); letter-spacing:1px; font-family:'SF Mono',monospace; }
-
-.dots-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; flex:1; justify-content:center; }
-.dots { display:flex; gap:10px; }
-.dot { width:11px; height:11px; border-radius:50%; background:var(--orange); }
+.bot{padding:16px 20px 36px;display:flex;flex-direction:column;align-items:center;gap:12px;flex-shrink:0;min-height:160px;position:relative;z-index:2;background:rgba(10,15,30,0.75);backdrop-filter:blur(10px);}
+.listen-again-btn{display:flex;align-items:center;gap:5px;background:none;border:1.5px solid var(--gold);border-radius:20px;padding:5px 12px;color:var(--gold);font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;align-self:flex-end;}
+.circle-btn{width:72px;height:72px;border-radius:50%;border:3px solid var(--orange);background:rgba(255,149,0,0.1);color:var(--orange);font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(255,149,0,0.4);}
+.circle-btn.green{border-color:var(--green);background:rgba(52,199,89,0.1);color:var(--green);box-shadow:0 0 20px rgba(52,199,89,0.5);animation:gp 1.1s ease-in-out infinite;}
+.circle-btn.red{border-color:var(--red);background:rgba(239,68,68,0.1);color:var(--red);width:78px;height:78px;animation:rp 0.72s ease-in-out infinite;}
+@keyframes gp{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+@keyframes rp{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+.spk-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.spk-icon{font-size:40px;animation:sp 1.3s ease-in-out infinite;}
+@keyframes sp{0%,100%{transform:scale(0.88);opacity:0.7;}50%{transform:scale(1.1);opacity:1;}}
+.spd-wrap{width:100%;}
+.spd-lbl{font-size:10px;color:var(--orange);letter-spacing:1px;text-align:center;margin-bottom:4px;font-family:'SF Mono',monospace;}
+.spd-row{display:flex;align-items:center;gap:8px;}
+.spd-row input[type=range]{flex:1;accent-color:var(--orange);}
+.emoji{font-size:12px;}
+.rec-ctrl{display:flex;align-items:flex-end;gap:24px;}
+.smbtn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;}
+.smcircle{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(71,85,105,0.5);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);}
+.smbtn span{font-size:8px;color:var(--muted);letter-spacing:1px;font-family:'SF Mono',monospace;}
+.dots-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;justify-content:center;}
+.dots{display:flex;gap:10px;}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--orange);}
 .dot:nth-child(1){animation:dp 1.14s 0s ease-in-out infinite;}
 .dot:nth-child(2){animation:dp 1.14s 0.38s ease-in-out infinite;}
 .dot:nth-child(3){animation:dp 1.14s 0.76s ease-in-out infinite;}
-@keyframes dp { 0%,100%{opacity:0.18;transform:scale(0.55);} 50%{opacity:1;transform:scale(1);} }
+@keyframes dp{0%,100%{opacity:0.18;transform:scale(0.55);}50%{opacity:1;transform:scale(1);}}
+.plbl{font-size:9px;font-weight:700;letter-spacing:3px;font-family:'SF Mono',monospace;}
 
 /* Compare */
-.compare-area { flex:1; overflow-y:auto; padding:20px; }
-.word-row { display:flex; flex-wrap:wrap; gap:8px 10px; padding:16px 0; }
-.word { font-size:17px; font-family:'SF Mono',monospace; color:white; }
-.word.review { text-decoration:underline; text-decoration-color:var(--orange); }
-.word.focus { color:var(--red); font-weight:700; text-decoration:underline; text-decoration-color:var(--red); }
+.cmp-area{flex:1;overflow-y:auto;padding:20px;}
+.word-row{display:flex;flex-wrap:wrap;gap:8px 10px;padding:16px 0;}
+.word{font-size:17px;font-family:'SF Mono',monospace;color:white;}
+.word.review{text-decoration:underline;text-decoration-color:var(--orange);}
+.word.focus{color:var(--red);font-weight:700;text-decoration:underline;text-decoration-color:var(--red);}
+.score-ring-wrap{display:flex;justify-content:center;margin:16px 0;}
+.score-ring{position:relative;width:100px;height:100px;}
+.score-ring svg{transform:rotate(-90deg);}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-num{font-size:24px;font-weight:700;font-family:'SF Mono',monospace;}
+.ring-lbl{font-size:8px;color:var(--muted);letter-spacing:3px;font-family:'SF Mono',monospace;}
+.teach-card{background:rgba(13,20,33,0.8);border:1px solid rgba(201,164,76,0.25);border-radius:10px;padding:14px;margin:12px 0;}
+.teach-lbl{font-size:9px;font-weight:700;color:var(--gold);letter-spacing:2px;font-family:'SF Mono',monospace;margin-bottom:8px;}
+.teach-txt{font-size:14px;line-height:1.6;color:rgba(255,255,255,0.9);}
+.fb-btns{display:flex;align-items:center;gap:16px;justify-content:center;margin-top:16px;}
+.next-btn{padding:12px 20px;background:var(--green);border:none;border-radius:22px;color:#080d14;font-size:11px;font-weight:800;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;}
+.try-btn{width:60px;height:60px;border-radius:50%;background:rgba(52,199,89,0.1);border:2px solid var(--green);color:var(--green);font-size:22px;cursor:pointer;animation:gp 1.1s ease-in-out infinite;display:flex;align-items:center;justify-content:center;}
+.skip-btn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;display:block;text-align:center;margin-top:8px;}
 
-.score-ring-wrap { display:flex; justify-content:center; margin:16px 0; }
-.score-ring { position:relative; width:100px; height:100px; }
-.score-ring svg { transform:rotate(-90deg); }
-.ring-text { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-.ring-num { font-size:24px; font-weight:700; font-family:'SF Mono',monospace; }
-.ring-label { font-size:8px; color:var(--muted); letter-spacing:3px; font-family:'SF Mono',monospace; }
-
-.teacher-card { background:rgba(13,20,33,0.8); border:1px solid rgba(201,164,76,0.25); border-radius:10px; padding:14px; margin:12px 0; }
-.teacher-label { font-size:9px; font-weight:700; color:var(--gold); letter-spacing:2px; font-family:'SF Mono',monospace; margin-bottom:8px; }
-.teacher-text { font-size:14px; line-height:1.6; color:rgba(255,255,255,0.9); }
-
-.feedback-btns { display:flex; align-items:center; gap:16px; justify-content:center; margin-top:16px; }
-.next-btn { padding:12px 20px; background:var(--green); border:none; border-radius:22px; color:#080d14; font-size:11px; font-weight:800; letter-spacing:1px; cursor:pointer; font-family:'SF Mono',monospace; }
-.try-btn { width:60px; height:60px; border-radius:50%; background:rgba(52,199,89,0.1); border:2px solid var(--green); color:var(--green); font-size:22px; cursor:pointer; animation:gpulse 1.1s ease-in-out infinite; display:flex; align-items:center; justify-content:center; }
-.skip-btn { background:none; border:none; color:var(--muted); font-size:13px; cursor:pointer; display:block; text-align:center; margin-top:8px; }
-
-/* Scripts Sheet */
-.sheet-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:100; display:flex; align-items:flex-end; opacity:0; pointer-events:none; transition:opacity 0.3s; }
-.sheet-overlay.open { opacity:1; pointer-events:all; }
-.sheet { width:100%; background:#080810; border-radius:20px 20px 0 0; padding-bottom:40px; transform:translateY(100%); transition:transform 0.3s ease; max-height:80vh; overflow-y:auto; border-top:1px solid rgba(201,164,76,0.3); }
-.sheet-overlay.open .sheet { transform:translateY(0); }
-.sheet-hdr { display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid rgba(61,142,240,0.25); }
-.sheet-hdr h2 { font-size:20px; font-weight:700; letter-spacing:3px; color:white; }
-.sheet-close { background:none; border:none; color:white; font-size:20px; cursor:pointer; }
-
-.script-card { margin:24px 20px 0; background:linear-gradient(135deg,rgba(20,20,50,0.95),rgba(13,20,33,0.9)); border:2px solid rgba(201,164,76,0.4); border-radius:16px; padding:20px; box-shadow:0 0 24px rgba(201,164,76,0.2); cursor:pointer; transition:border-color 0.2s; }
-.script-card:active { border-color:var(--gold); }
-.sc-label { font-size:11px; font-weight:700; color:var(--gold); letter-spacing:3px; font-family:'SF Mono',monospace; margin-bottom:12px; }
-.sc-text { font-size:20px; font-weight:600; color:white; line-height:1.4; margin-bottom:8px; }
-.sc-trans { font-size:14px; color:var(--blue-light); line-height:1.4; }
-.sc-levels { font-size:12px; color:var(--stone); margin-top:8px; }
-
-.gen-btn { margin:16px 20px 0; width:calc(100% - 40px); padding:14px; background:none; border:1px solid var(--gold); border-radius:10px; color:var(--gold); font-size:15px; font-weight:500; cursor:pointer; }
-.topic-row { margin:12px 20px 0; display:flex; gap:10px; }
-.topic-input { flex:1; padding:12px; background:rgba(26,26,62,0.8); border:1px solid rgba(61,142,240,0.4); border-radius:10px; color:white; font-size:14px; outline:none; }
-.topic-go { width:46px; height:46px; background:rgba(26,26,62,0.8); border:1px solid var(--gold); border-radius:10px; color:var(--gold); font-size:20px; cursor:pointer; }
-
-.skel { background:rgba(255,255,255,0.08); border-radius:5px; animation:sk 1.3s ease-in-out infinite; }
-@keyframes sk { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+/* Sheet */
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.sheet-overlay.open{opacity:1;pointer-events:all;}
+.sheet{width:100%;background:#080810;border-radius:20px 20px 0 0;padding-bottom:40px;transform:translateY(100%);transition:transform 0.3s ease;max-height:80vh;overflow-y:auto;border-top:1px solid rgba(201,164,76,0.3);}
+.sheet-overlay.open .sheet{transform:translateY(0);}
+.sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(61,142,240,0.25);}
+.sheet-hdr h2{font-size:20px;font-weight:700;letter-spacing:3px;color:white;}
+.sheet-close{background:none;border:none;color:white;font-size:20px;cursor:pointer;}
+.sc-card{margin:24px 20px 0;background:linear-gradient(135deg,rgba(20,20,50,0.95),rgba(13,20,33,0.9));border:2px solid rgba(201,164,76,0.4);border-radius:16px;padding:20px;box-shadow:0 0 24px rgba(201,164,76,0.2);cursor:pointer;transition:border-color 0.2s;}
+.sc-lbl{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:3px;font-family:'SF Mono',monospace;margin-bottom:12px;}
+.sc-txt{font-size:20px;font-weight:600;color:white;line-height:1.4;margin-bottom:8px;}
+.sc-trans{font-size:14px;color:var(--blue-light);line-height:1.4;}
+.sc-lvls{font-size:12px;color:var(--stone);margin-top:8px;}
+.gen-btn{margin:16px 20px 0;width:calc(100% - 40px);padding:14px;background:none;border:1px solid var(--gold);border-radius:10px;color:var(--gold);font-size:15px;font-weight:500;cursor:pointer;}
+.topic-row{margin:12px 20px 0;display:flex;gap:10px;}
+.topic-inp{flex:1;padding:12px;background:rgba(26,26,62,0.8);border:1px solid rgba(61,142,240,0.4);border-radius:10px;color:white;font-size:14px;outline:none;}
+.topic-go{width:46px;height:46px;background:rgba(26,26,62,0.8);border:1px solid var(--gold);border-radius:10px;color:var(--gold);font-size:20px;cursor:pointer;}
+.skel{background:rgba(255,255,255,0.08);border-radius:5px;animation:sk 1.3s ease-in-out infinite;}
+@keyframes sk{0%,100%{opacity:1;}50%{opacity:0.4;}}
 
 /* Water drain */
-.water-overlay { position:fixed; inset:0; z-index:200; overflow:hidden; pointer-events:none; opacity:0; transition:opacity 0.3s; }
-.water-overlay.show { opacity:1; pointer-events:all; }
-.water-bg { position:absolute; inset:0; background:linear-gradient(180deg,#1a2a40 0%,#2a4060 40%,#3d5070 100%); }
-.quote-box { position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); width:88%; text-align:center; z-index:2; opacity:0; transition:opacity 1.5s; }
-.quote-box.show { opacity:1; }
-.qmark { font-size:44px; color:rgba(255,255,255,0.25); line-height:1; }
-.qtext { font-size:21px; font-weight:300; color:rgba(255,255,255,0.9); line-height:1.55; margin:14px 0; font-style:italic; }
-.qauthor { font-size:14px; font-weight:500; color:var(--gold-light); }
-.water-body { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(180deg,rgba(30,100,180,0.85) 0%,rgba(15,60,130,0.95) 100%); transition:height 8s linear; z-index:3; }
-.wave { position:absolute; top:-12px; left:0; right:0; height:24px; overflow:hidden; }
-.wave svg { animation:wm 2s linear infinite; }
-@keyframes wm { from{transform:translateX(0);} to{transform:translateX(-50%);} }
+.water-overlay{position:fixed;inset:0;z-index:200;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 0.3s;}
+.water-overlay.show{opacity:1;pointer-events:all;}
+.water-bg{position:absolute;inset:0;background:linear-gradient(180deg,#1a2a40 0%,#2a4060 40%,#3d5070 100%);}
+.q-box{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:88%;text-align:center;z-index:2;opacity:0;transition:opacity 1.5s;}
+.q-box.show{opacity:1;}
+.qmark{font-size:44px;color:rgba(255,255,255,0.25);line-height:1;}
+.qtext{font-size:21px;font-weight:300;color:rgba(255,255,255,0.9);line-height:1.55;margin:14px 0;font-style:italic;}
+.qauthor{font-size:14px;font-weight:500;color:var(--gold-light);}
+.water-body{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,rgba(30,100,180,0.85) 0%,rgba(15,60,130,0.95) 100%);transition:height 8s linear;z-index:3;}
+.wave{position:absolute;top:-12px;left:0;right:0;height:24px;overflow:hidden;}
+.wave svg{animation:wm 2s linear infinite;}
+@keyframes wm{from{transform:translateX(0);}to{transform:translateX(-50%);}}
 
-.hidden { display:none !important; }
-.phase-lbl { font-size:9px; font-weight:700; letter-spacing:3px; font-family:'SF Mono',monospace; }
+.hidden{display:none!important;}
 </style>
 </head>
 <body>
 
 <!-- AUTH -->
 <div id="auth" class="screen">
-  <div class="auth-mountain"><div class="mountain-bg"></div></div>
-  <div class="auth-content" style="width:100%;max-width:420px;margin:auto">
+  <div class="auth-grad"></div>
+  <div class="auth-content">
     <div class="auth-logo">
       <span class="mime">🎭</span>
       <h1>MIMIO</h1>
@@ -228,11 +230,11 @@ select.input-field { appearance:none; }
         <div class="auth-tab active" onclick="setTab('login')">LOGIN</div>
         <div class="auth-tab" onclick="setTab('register')">REGISTER</div>
       </div>
-      <input class="input-field" type="email" id="email" placeholder="email address">
-      <input class="input-field" type="password" id="password" placeholder="password">
-      <div id="regFields" class="hidden">
-        <input class="input-field" type="text" id="dname" placeholder="display name">
-        <select class="input-field" id="native">
+      <input class="inp" type="email" id="email" placeholder="email address">
+      <input class="inp" type="password" id="pw" placeholder="password">
+      <div id="regF" class="hidden">
+        <input class="inp" type="text" id="dname" placeholder="display name">
+        <select class="inp" id="native">
           <option value="EN">Native: English</option>
           <option value="FR">Native: French</option>
           <option value="ES">Native: Spanish</option>
@@ -243,68 +245,75 @@ select.input-field { appearance:none; }
           <option value="JA">Native: Japanese</option>
         </select>
       </div>
-      <div class="auth-error" id="authErr"></div>
+      <div class="auth-err" id="authErr"></div>
       <button class="submit-btn" id="authBtn" onclick="doAuth()">LOGIN</button>
     </div>
   </div>
 </div>
 
-<!-- SPLASH -->
-<div id="splash" class="screen hidden">
-  <div class="mountain-bg"></div>
-  <div class="door-container" id="doors">
-    <div class="door-left" id="dLeft"></div>
-    <div class="door-right" id="dRight"></div>
-  </div>
-  <div class="splash-logo">
+<!-- LOGO REVEAL + DOORS -->
+<div id="logoReveal" class="screen hidden">
+  <div class="logo-center" id="logoCenter">
     <h1>MIMIO</h1>
     <p>hear yourself, clearer</p>
   </div>
+  <div class="door-wrap open" id="doorWrap">
+    <div class="door-l" id="doorL"></div>
+    <div class="door-r" id="doorR"></div>
+  </div>
+  <div class="petals-wrap" id="petalsWrap"></div>
 </div>
 
-<!-- ONBOARDING -->
-<div id="onboarding" class="screen hidden">
-  <div class="mountain-bg" style="filter:brightness(0.2) blur(3px);transform:scale(1.05)"></div>
-  <div class="onboard-slides" style="position:relative;z-index:1">
-    <div class="onboard-slides-track" id="slideTrack">
-      <div class="onboard-slide">
-        <div class="onboard-icon">🎧</div>
-        <div class="onboard-title">Listen to your voice</div>
-        <div class="onboard-desc">Hear yourself speak the language you're learning — cloned in your own voice using AI. It sounds like you, but fluent.</div>
-      </div>
-      <div class="onboard-slide">
-        <div class="onboard-icon">🎤</div>
-        <div class="onboard-title">Record & compare</div>
-        <div class="onboard-desc">Repeat what you heard. Mimio listens, scores your pronunciation, and marks exactly which words need work.</div>
-      </div>
-      <div class="onboard-slide">
-        <div class="onboard-icon">📈</div>
-        <div class="onboard-title">Level up, sentence by sentence</div>
-        <div class="onboard-desc">Each level adds one more sentence. By the final level, you can speak the whole script fluently. Your teacher shows you the way.</div>
+<!-- DEMO ONBOARDING -->
+<div id="demo" class="screen hidden">
+  <div class="mountain-bg" style="filter:brightness(0.15) blur(4px);transform:scale(1.05)"></div>
+  <div class="demo-header">
+    <h1>MIMIO</h1>
+    <div class="demo-badge">DEMO</div>
+  </div>
+  <div class="demo-body" style="position:relative;z-index:1;overflow-y:auto;padding-bottom:120px">
+    <div class="demo-prompt">
+      <div class="demo-prompt-label">GENERATE A SCRIPT</div>
+      <div class="demo-input-wrap">
+        <div class="demo-input" id="demoInput"><span id="demoTyped"></span><span class="cursor" id="demoCursor"></span></div>
       </div>
     </div>
+    <button class="demo-gen-btn" id="demoGenBtn" onclick="demoGenerate()">✦ GENERATE SCRIPT</button>
+
+    <div class="demo-script hidden" id="demoScriptWrap">
+      <div class="demo-card" id="demoCard">
+        <div class="demo-sentence" id="demoSentence"></div>
+        <div class="demo-trans" id="demoTranslation"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+        <div style="font-size:10px;color:var(--muted);letter-spacing:1px;font-family:'SF Mono',monospace;">TEACHER VOICE</div>
+        <div style="font-size:10px;color:var(--stone);">Your voice available after setup →</div>
+      </div>
+    </div>
+
+    <div class="demo-score-wrap hidden" id="demoScoreWrap">
+      <div class="demo-feedback" id="demoFeedback"></div>
+      <div class="demo-score-num" id="demoScoreNum" style="color:var(--green)">78%</div>
+      <div style="font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'SF Mono',monospace">HARMONY SCORE</div>
+    </div>
   </div>
-  <div class="onboard-dots">
-    <div class="onboard-dot active" id="dot0"></div>
-    <div class="onboard-dot" id="dot1"></div>
-    <div class="onboard-dot" id="dot2"></div>
+
+  <div class="try-it-wrap" id="tryItWrap">
+    <button class="try-it-btn" onclick="startPractice()">TRY IT YOURSELF →</button>
+    <div class="voice-note">🎭 Using teacher voice · Clone your own in settings</div>
   </div>
-  <button class="onboard-next" id="onboardBtn" onclick="onboardNext()">NEXT →</button>
+  <span class="finger hidden" id="finger">👆</span>
 </div>
 
 <!-- PRACTICE -->
 <div id="practice" class="screen hidden">
   <div class="mountain-bg" style="filter:brightness(0.15) blur(4px);transform:scale(1.05)"></div>
   <div class="header">
-    <div class="header-brand" style="flex:1">
-      <h1>MIMIO</h1>
-      <p>hear yourself, clearer</p>
-    </div>
-    <select class="lang-select" id="langSel" onchange="onLang()">
+    <div class="hbrand" style="flex:1"><h1>MIMIO</h1><p>hear yourself, clearer</p></div>
+    <select class="lang-sel" id="langSel" onchange="onLang()">
       <option value="EN">EN</option><option value="FR">FR</option>
       <option value="ES">ES</option><option value="PT">PT</option>
-      <option value="IT">IT</option><option value="RO">RO</option>
-      <option value="LA">LA</option>
+      <option value="IT">IT</option><option value="RO">RO</option><option value="LA">LA</option>
     </select>
     <div class="lvl-badge"><div class="ll">LVL</div><div class="ln" id="lvlN">1</div></div>
     <button class="scripts-btn" onclick="openSheet()">≡ Scripts</button>
@@ -312,115 +321,84 @@ select.input-field { appearance:none; }
   </div>
 
   <div id="scriptArea" class="script-area">
-    <div class="empty-state" id="emptyMsg">
-      <p>TAP SCRIPTS TO BEGIN</p>
-    </div>
+    <div class="empty-state" id="emptyMsg"><p>TAP SCRIPTS TO BEGIN</p></div>
     <div id="sentWrap" class="hidden"></div>
     <div id="analyzeView" class="dots-wrap hidden">
       <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-      <div class="phase-lbl" style="color:rgba(255,149,0,0.65)">ANALYZING</div>
+      <div class="plbl" style="color:rgba(255,149,0,0.65)">ANALYZING</div>
     </div>
-    <div id="compareView" class="compare-area hidden">
-      <button class="listen-again" style="margin-bottom:16px" onclick="replayAudio()">▶ LISTEN AGAIN</button>
+    <div id="compareView" class="cmp-area hidden">
+      <button class="listen-again-btn" style="margin-bottom:16px" onclick="replayAudio()">▶ LISTEN AGAIN</button>
       <div style="display:flex;gap:14px;font-size:8px;font-family:'SF Mono',monospace;letter-spacing:1px;color:var(--muted);padding-bottom:12px">
         <span>● GOOD</span><span style="text-decoration:underline;text-decoration-color:var(--orange)">— REVIEW</span><span style="color:var(--red)">— FOCUS</span>
       </div>
       <div class="word-row" id="wordRow"></div>
-      <div class="teacher-card hidden" id="teachCard">
-        <div class="teacher-label">TEACHER</div>
-        <div class="teacher-text" id="teachText"></div>
-      </div>
+      <div class="teach-card hidden" id="teachCard"><div class="teach-lbl">TEACHER</div><div class="teach-txt" id="teachTxt"></div></div>
       <div class="score-ring-wrap">
         <div class="score-ring">
           <svg width="100" height="100" viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="42" fill="none" stroke="#1a2535" stroke-width="8"/>
             <circle id="scoreArc" cx="50" cy="50" r="42" fill="none" stroke="var(--orange)" stroke-width="8" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" style="transition:stroke-dashoffset 0.9s ease,stroke 0.3s"/>
           </svg>
-          <div class="ring-text"><div class="ring-num" id="scoreN">0%</div><div class="ring-label">SCORE</div></div>
+          <div class="ring-txt"><div class="ring-num" id="scoreN">0%</div><div class="ring-lbl">SCORE</div></div>
         </div>
       </div>
-      <div class="feedback-btns">
+      <div class="fb-btns">
         <button class="try-btn" onclick="tryAgain()">↺</button>
         <button class="next-btn hidden" id="nextBtn" onclick="nextLevel()">NEXT LEVEL →</button>
       </div>
-      <button class="skip-btn hidden" id="skipBtn" onclick="nextLevel()">skip →</button>
+      <button class="skip-btn" id="skipBtn" onclick="nextLevel()">skip →</button>
     </div>
   </div>
 
-  <div class="bottom-controls" id="botCtrl">
+  <div class="bot" id="bot">
     <div id="idleMsg" style="color:var(--muted);font-size:11px;letter-spacing:1px;font-family:'SF Mono',monospace">select a script above to start</div>
-    <div id="playingView" class="speaker-wrap hidden">
-      <div class="speaker-icon">♪</div>
-      <div class="phase-lbl" style="color:rgba(255,149,0,0.7)">LISTENING</div>
-    </div>
+    <div id="playView" class="spk-wrap hidden"><div class="spk-icon">♪</div><div class="plbl" style="color:rgba(255,149,0,0.7)">LISTENING</div></div>
     <div id="readyView" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px">
-      <button class="listen-again" onclick="replayAudio()">▶ LISTEN AGAIN</button>
-      <div class="speed-wrap">
-        <div class="speed-label" id="spdLbl">1.0x</div>
-        <div class="speed-row">
-          <span class="emoji">🐢</span>
-          <input type="range" min="0.5" max="1.5" step="0.05" value="1" id="spdSlider" oninput="onSpeed()">
-          <span class="emoji">🐇</span>
-        </div>
-      </div>
+      <button class="listen-again-btn" onclick="replayAudio()">▶ LISTEN AGAIN</button>
+      <div class="spd-wrap"><div class="spd-lbl" id="spdLbl">1.0x</div><div class="spd-row"><span class="emoji">🐢</span><input type="range" min="0.5" max="1.5" step="0.05" value="1" id="spdSlider" oninput="onSpd()"><span class="emoji">🐇</span></div></div>
       <button class="circle-btn green" onclick="startRec()">🎤</button>
-      <div class="phase-lbl" style="color:var(--green)">YOUR TURN</div>
+      <div class="plbl" style="color:var(--green)">YOUR TURN</div>
     </div>
     <div id="recView" class="hidden">
-      <div class="phase-lbl" style="color:rgba(239,68,68,0.7);margin-bottom:8px;text-align:center">RECORDING</div>
-      <div class="rec-controls">
-        <button class="small-btn" onclick="restartRec()"><div class="small-circle">↺</div><span>RESTART</span></button>
+      <div class="plbl" style="color:rgba(239,68,68,0.7);margin-bottom:8px;text-align:center">RECORDING</div>
+      <div class="rec-ctrl">
+        <button class="smbtn" onclick="restartRec()"><div class="smcircle">↺</div><span>RESTART</span></button>
         <button class="circle-btn red" onclick="stopRec()">■</button>
-        <button class="small-btn" onclick="toggleMute()" id="muteBtn"><div class="small-circle" id="muteIco">🔊</div><span id="muteLbl">SOUND</span></button>
+        <button class="smbtn" onclick="toggleMute()" id="muteBtn"><div class="smcircle" id="muteIco">🔊</div><span id="muteLbl">SOUND</span></button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- SCRIPTS SHEET -->
-<div class="sheet-overlay" id="sheetOverlay">
+<!-- SHEET -->
+<div class="sheet-overlay" id="sheetEl">
   <div class="sheet">
-    <div class="sheet-hdr">
-      <h2>SCRIPTS</h2>
-      <button class="sheet-close" onclick="closeSheet()">✕</button>
-    </div>
-    <div class="script-card" id="scriptCard" onclick="selectScript()">
-      <div class="sc-label">DAILY SCRIPT</div>
-      <div id="scContent">
-        <div class="skel" style="height:18px;margin-bottom:10px"></div>
-        <div class="skel" style="height:18px;width:180px;margin-bottom:10px"></div>
-        <div class="skel" style="height:14px;width:130px"></div>
-      </div>
+    <div class="sheet-hdr"><h2>SCRIPTS</h2><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+    <div class="sc-card" id="scCard" onclick="selectScript()">
+      <div class="sc-lbl">DAILY SCRIPT</div>
+      <div id="scContent"><div class="skel" style="height:18px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:180px;margin-bottom:10px"></div><div class="skel" style="height:14px;width:130px"></div></div>
     </div>
     <button class="gen-btn" onclick="toggleTopic()">✦ Generate a custom script</button>
     <div id="topicRow" class="topic-row hidden">
-      <input class="topic-input" id="topicIn" placeholder="travel, job interview, daily life...">
+      <input class="topic-inp" id="topicIn" placeholder="travel, job interview, daily life...">
       <button class="topic-go" onclick="genCustom()">→</button>
     </div>
   </div>
 </div>
 
-<!-- WATER DRAIN -->
+<!-- WATER -->
 <div class="water-overlay" id="waterEl">
   <div class="water-bg"></div>
-  <div class="quote-box" id="quoteBox">
-    <div class="qmark">"</div>
-    <div class="qtext" id="qtext"></div>
-    <div class="qauthor" id="qauthor"></div>
-  </div>
+  <div class="q-box" id="qBox"><div class="qmark">"</div><div class="qtext" id="qTxt"></div><div class="qauthor" id="qAuth"></div></div>
   <div class="water-body" id="waterBody" style="height:100%">
-    <div class="wave">
-      <svg width="200%" height="24" viewBox="0 0 1440 24" preserveAspectRatio="none">
-        <path d="M0,12 C180,24 360,0 540,12 C720,24 900,0 1080,12 C1260,24 1440,0 1440,12 L1440,24 L0,24 Z" fill="rgba(30,100,180,0.85)"/>
-        <path d="M1440,12 C1260,24 1080,0 900,12 C720,24 540,0 360,12 C180,24 0,0 0,12 L0,24 L1440,24 Z" fill="rgba(30,100,180,0.85)"/>
-      </svg>
-    </div>
+    <div class="wave"><svg width="200%" height="24" viewBox="0 0 1440 24" preserveAspectRatio="none"><path d="M0,12 C180,24 360,0 540,12 C720,24 900,0 1080,12 C1260,24 1440,0 1440,12 L1440,24 L0,24 Z" fill="rgba(30,100,180,0.85)"/><path d="M1440,12 C1260,24 1080,0 900,12 C720,24 540,0 360,12 C180,24 0,0 0,12 L0,24 L1440,24 Z" fill="rgba(30,100,180,0.85)"/></svg></div>
   </div>
 </div>
 
 <script>
-const API = 'https://coach.cubecast.app';
-const QUOTES = [
+const API='https://coach.cubecast.app';
+const QUOTES=[
   {t:"If you talk to a man in his language, that goes to his heart.",a:"Nelson Mandela"},
   {t:"One language sets you in a corridor for life. Two languages open every door.",a:"Frank Smith"},
   {t:"The limits of my language mean the limits of my world.",a:"Wittgenstein"},
@@ -428,197 +406,305 @@ const QUOTES = [
   {t:"To learn a language is to have one more window from which to look at the world.",a:"Chinese Proverb"},
   {t:"You live a new life for every new language you speak.",a:"Czech Proverb"},
   {t:"Knowledge of languages is the doorway to wisdom.",a:"Roger Bacon"},
-  {t:"He who knows no foreign languages knows nothing of his own.",a:"Goethe"},
 ];
 
-let token = localStorage.getItem('mimio_token')||'';
-let authMode = 'login';
-let allSentences = [];
-let currentLevel = 1;
-let scriptAudioURL = '';
-let audioEl = null;
-let mediaRec = null;
-let recChunks = [];
-let userBlob = null;
-let speed = 1.0;
-let isMuted = false;
-let attempts = 0;
-let lang = 'EN';
-let onboardSlide = 0;
-let hasSeenOnboard = localStorage.getItem('mimio_onboarded');
+let token=localStorage.getItem('mimio_token')||'';
+let authMode='login';
+let allSentences=[];
+let currentLevel=1;
+let scriptAudioURL='';
+let audioEl=null;
+let mediaRec=null;
+let recChunks=[];
+let speed=1.0;
+let isMuted=false;
+let attempts=0;
+let lang='EN';
+let hasOnboarded=localStorage.getItem('mimio_onboarded');
 
-window.onload = () => {
-  if (token) {
-    show('practice');
-    openSheet();
+// Demo state
+let demoSentences=[];
+let demoAudioURL='';
+
+window.onload=()=>{
+  if(token){
+    if(!hasOnboarded){showLogoReveal();}
+    else{show('practice');openSheet();}
   } else {
     show('auth');
   }
 };
 
 // ── AUTH ──
-function setTab(m) {
-  authMode = m;
+function setTab(m){
+  authMode=m;
   document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&m==='login')||(i===1&&m==='register')));
-  document.getElementById('regFields').classList.toggle('hidden', m==='login');
-  document.getElementById('authBtn').textContent = m==='login'?'LOGIN':'CREATE ACCOUNT';
+  document.getElementById('regF').classList.toggle('hidden',m==='login');
+  document.getElementById('authBtn').textContent=m==='login'?'LOGIN':'CREATE ACCOUNT';
 }
 
-async function doAuth() {
-  const email = document.getElementById('email').value;
-  const pw = document.getElementById('password').value;
-  const err = document.getElementById('authErr');
-  err.textContent = '';
-  if (!email||!pw){err.textContent='Email and password required';return;}
-  const btn = document.getElementById('authBtn');
-  btn.textContent = '...'; btn.disabled = true;
-  try {
-    let body = {email, password:pw};
-    if (authMode==='register'){
-      body.display_name = document.getElementById('dname').value;
-      body.native_language = document.getElementById('native').value;
-    }
-    const res = await fetch(`${API}/${authMode}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const data = await res.json();
-    if (data.token) {
-      token = data.token;
-      localStorage.setItem('mimio_token', token);
-      if (data.native_language) localStorage.setItem('mimio_native', data.native_language);
-      showSplash();
+async function doAuth(){
+  const email=document.getElementById('email').value;
+  const pw=document.getElementById('pw').value;
+  const err=document.getElementById('authErr');
+  err.textContent='';
+  if(!email||!pw){err.textContent='Email and password required';return;}
+  const btn=document.getElementById('authBtn');
+  btn.textContent='...';btn.disabled=true;
+  try{
+    let body={email,password:pw};
+    if(authMode==='register'){body.display_name=document.getElementById('dname').value;body.native_language=document.getElementById('native').value;}
+    const res=await fetch(`${API}/${authMode}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await res.json();
+    if(data.token){
+      token=data.token;
+      localStorage.setItem('mimio_token',token);
+      if(data.native_language)localStorage.setItem('mimio_native',data.native_language);
+      showLogoReveal();
     } else {
-      err.textContent = data.error||'Authentication failed';
+      err.textContent=data.error||'Authentication failed';
     }
-  } catch(e){ err.textContent='Connection error'; }
-  btn.textContent = authMode==='login'?'LOGIN':'CREATE ACCOUNT';
-  btn.disabled = false;
+  }catch(e){err.textContent='Connection error';}
+  btn.textContent=authMode==='login'?'LOGIN':'CREATE ACCOUNT';
+  btn.disabled=false;
 }
 
-function doLogout() {
-  token=''; localStorage.removeItem('mimio_token');
-  allSentences=[]; currentLevel=1;
+function doLogout(){
+  token='';localStorage.removeItem('mimio_token');
+  allSentences=[];currentLevel=1;setPhase('idle');
   show('auth');
 }
 
-// ── SPLASH + DOOR ANIMATION ──
-function showSplash() {
-  show('splash');
-  // Doors start closed, logo fades in, then doors open
-  const doors = document.getElementById('doors');
-  doors.classList.remove('doors-open');
+// ── LOGO REVEAL ── 
+function showLogoReveal(){
+  show('logoReveal');
+  const logo=document.getElementById('logoCenter');
+  const doors=document.getElementById('doorWrap');
   
-  // After 2s doors slam shut (they start open — actually start closed here)
-  // Logo is visible, then after 1.5s doors CLOSE over it
+  // Start: doors open, logo hidden behind
+  doors.className='door-wrap open';
+  
+  // Step 1: Logo fades in (doors are open, logo visible)
+  setTimeout(()=>logo.classList.add('show'),300);
+  
+  // Step 2: Doors SLAM shut fast (0.5s)
   setTimeout(()=>{
-    // doors are already closed visually (no transform)
-    // Now open them to reveal what's behind
-    setTimeout(()=>{
-      doors.classList.add('doors-open');
-      setTimeout(()=>{
-        if (!hasSeenOnboard) {
-          show('onboarding');
-        } else {
-          show('practice');
-          openSheet();
-        }
-      }, 1900);
-    }, 1800);
-  }, 800);
+    doors.style.transition='none';
+    // Force a reflow
+    doors.offsetHeight;
+    doors.style.transition='';
+    document.querySelector('.door-l').style.transition='transform 0.5s cubic-bezier(0.4,0,0.2,1)';
+    document.querySelector('.door-r').style.transition='transform 0.5s cubic-bezier(0.4,0,0.2,1)';
+    doors.className='door-wrap closed';
+    // Snow petals on slam
+    setTimeout(()=>spawnPetals(),200);
+  },1800);
+
+  // Step 3: After petals, doors open slowly to reveal demo
+  setTimeout(()=>{
+    document.querySelector('.door-l').style.transition='transform 1.8s cubic-bezier(0.4,0,0.2,1)';
+    document.querySelector('.door-r').style.transition='transform 1.8s cubic-bezier(0.4,0,0.2,1)';
+    doors.className='door-wrap open';
+  },3200);
+
+  // Step 4: Show demo screen
+  setTimeout(()=>{
+    show('demo');
+    if(!hasOnboarded) startDemoSequence();
+  },5100);
 }
 
-// ── ONBOARDING ──
-function onboardNext() {
-  onboardSlide++;
-  if (onboardSlide >= 3) {
-    localStorage.setItem('mimio_onboarded', '1');
-    hasSeenOnboard = '1';
-    show('practice');
-    openSheet();
-    return;
+function spawnPetals(){
+  const wrap=document.getElementById('petalsWrap');
+  const petals=['❄️','🌸','✦','❋','✿'];
+  for(let i=0;i<20;i++){
+    setTimeout(()=>{
+      const p=document.createElement('div');
+      p.className='petal';
+      p.textContent=petals[Math.floor(Math.random()*petals.length)];
+      p.style.left=Math.random()*100+'%';
+      p.style.fontSize=(12+Math.random()*20)+'px';
+      p.style.animationDuration=(1+Math.random()*2)+'s';
+      p.style.animationDelay='0s';
+      wrap.appendChild(p);
+      setTimeout(()=>p.remove(),3000);
+    },i*80);
   }
-  document.getElementById('slideTrack').style.transform = `translateX(-${onboardSlide * 33.333}%)`;
-  document.querySelectorAll('.onboard-dot').forEach((d,i)=>d.classList.toggle('active',i===onboardSlide));
-  if (onboardSlide===2) document.getElementById('onboardBtn').textContent = "LET'S GO →";
+}
+
+// ── DEMO SEQUENCE ──
+const DEMO_PROMPT="everyday conversations in French";
+let demoPhase=0;
+
+function startDemoSequence(){
+  // Typewriter effect
+  let i=0;
+  const typed=document.getElementById('demoTyped');
+  const cursor=document.getElementById('demoCursor');
+  const interval=setInterval(()=>{
+    if(i<DEMO_PROMPT.length){
+      typed.textContent=DEMO_PROMPT.slice(0,++i);
+    } else {
+      clearInterval(interval);
+      // Show generate button
+      setTimeout(()=>{
+        document.getElementById('demoGenBtn').classList.add('show');
+        // Show animated finger tapping generate
+        setTimeout(()=>animateFinger(),800);
+      },400);
+    }
+  },60);
+}
+
+function animateFinger(){
+  const btn=document.getElementById('demoGenBtn');
+  const finger=document.getElementById('finger');
+  const rect=btn.getBoundingClientRect();
+  finger.style.left=(rect.left+rect.width/2-16)+'px';
+  finger.style.top=(rect.top-40)+'px';
+  finger.classList.remove('hidden');
+  finger.style.opacity='1';
+  setTimeout(()=>{
+    finger.style.top=(rect.top+4)+'px';
+    setTimeout(()=>{
+      finger.style.top=(rect.top-40)+'px';
+      setTimeout(()=>{finger.classList.add('hidden');demoGenerate();},400);
+    },300);
+  },600);
+}
+
+async function demoGenerate(){
+  showWater();
+  const did='demo-'+Math.random().toString(36).slice(2);
+  try{
+    const res=await fetch(`${API}/scripts/generate`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body:JSON.stringify({prompt:DEMO_PROMPT,language:'FR',device_id:did,force_new:false})
+    });
+    const data=await res.json();
+    if(data.sentences?.length){
+      demoSentences=data.sentences;
+      demoAudioURL=data.audio_url||'';
+    }
+  }catch(e){console.error(e);}
+  hideWater();
+  showDemoScript();
+}
+
+function showDemoScript(){
+  if(!demoSentences.length)return;
+  const s=demoSentences[0];
+  document.getElementById('demoSentence').textContent=s.text||'';
+  document.getElementById('demoTranslation').textContent=s.translation||'';
+  document.getElementById('demoScriptWrap').classList.remove('hidden');
+  document.getElementById('demoScriptWrap').classList.add('show');
+  
+  // Play demo audio
+  if(demoAudioURL){
+    const url=demoAudioURL.startsWith('http')?demoAudioURL:`${API}${demoAudioURL}`;
+    const a=new Audio(url);
+    const endMs=parseInt(s.end_time_ms||0);
+    if(endMs>0){
+      a.ontimeupdate=()=>{if(a.currentTime>=endMs/1000)a.pause();};
+    }
+    a.play().catch(()=>{});
+    a.onended=()=>showDemoScore();
+    // Fallback timeout
+    setTimeout(()=>showDemoScore(),5000);
+  } else {
+    setTimeout(()=>showDemoScore(),2000);
+  }
+}
+
+function showDemoScore(){
+  document.getElementById('demoFeedback').textContent='Great first attempt! Your pronunciation of the vowels is coming along well. Try to soften the "r" sound — in French it comes from the throat, not the tip of the tongue.';
+  document.getElementById('demoScoreWrap').classList.remove('hidden');
+  document.getElementById('demoScoreWrap').classList.add('show');
+  setTimeout(()=>{document.getElementById('tryItWrap').classList.add('show');},1000);
+}
+
+function startPractice(){
+  localStorage.setItem('mimio_onboarded','1');
+  hasOnboarded='1';
+  // Slide away
+  const demo=document.getElementById('demo');
+  demo.style.transform='translateX(-100%)';
+  demo.style.transition='transform 0.5s ease';
+  setTimeout(()=>{show('practice');openSheet();},500);
 }
 
 // ── SCREENS ──
-function show(id) {
-  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.add('hidden');s.style.transform='';s.style.transition='';});
   document.getElementById(id).classList.remove('hidden');
 }
 
 // ── LANGUAGE ──
-function onLang() {
-  lang = document.getElementById('langSel').value;
-  allSentences=[]; currentLevel=1; setPhase('idle');
+function onLang(){
+  lang=document.getElementById('langSel').value;
+  allSentences=[];currentLevel=1;setPhase('idle');
   document.getElementById('sentWrap').classList.add('hidden');
   document.getElementById('emptyMsg').classList.remove('hidden');
   openSheet();
 }
 
-// ── SCRIPTS SHEET ──
-function openSheet() {
-  document.getElementById('sheetOverlay').classList.add('open');
-  if (allSentences.length===0) loadScript();
-}
-function closeSheet(){ document.getElementById('sheetOverlay').classList.remove('open'); }
-function toggleTopic(){ document.getElementById('topicRow').classList.toggle('hidden'); }
+// ── SHEET ──
+function openSheet(){document.getElementById('sheetEl').classList.add('open');if(allSentences.length===0)loadScript();}
+function closeSheet(){document.getElementById('sheetEl').classList.remove('open');}
+function toggleTopic(){document.getElementById('topicRow').classList.toggle('hidden');}
 
-function selectScript() {
-  if (!allSentences.length) return;
-  closeSheet(); currentLevel=1; setPhase('idle');
-  renderSents(); loadAndPlay();
+function selectScript(){
+  if(!allSentences.length)return;
+  closeSheet();currentLevel=1;setPhase('idle');
+  renderSents();loadAndPlay();
 }
 
-async function loadScript(prompt='everyday first-person narration', forceNew=false) {
-  const did = 'web-'+(localStorage.getItem('mid')||(()=>{const id=Math.random().toString(36).slice(2);localStorage.setItem('mid',id);return id;})());
+async function loadScript(prompt='everyday first-person narration',forceNew=false){
+  const did='web-'+(localStorage.getItem('mid')||(()=>{const id=Math.random().toString(36).slice(2);localStorage.setItem('mid',id);return id;})());
   showSkel();
-  try {
-    const res = await fetch(`${API}/scripts/generate`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({prompt,language:lang,device_id:did,force_new:forceNew})});
-    const data = await res.json();
-    if (data.sentences?.length) {
-      allSentences=data.sentences; scriptAudioURL=data.audio_url||'';
-      renderCard();
-    }
-  } catch(e){console.error(e);}
+  try{
+    const res=await fetch(`${API}/scripts/generate`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({prompt,language:lang,device_id:did,force_new:forceNew})});
+    const data=await res.json();
+    if(data.sentences?.length){allSentences=data.sentences;scriptAudioURL=data.audio_url||'';renderCard();}
+  }catch(e){console.error(e);}
 }
 
-async function genCustom() {
-  const t = document.getElementById('topicIn').value;
-  if (!t) return;
-  closeSheet(); showWater();
-  await loadScript(t, true);
-  hideWater(); currentLevel=1; renderSents(); loadAndPlay();
+async function genCustom(){
+  const t=document.getElementById('topicIn').value;
+  if(!t)return;
+  closeSheet();showWater();
+  await loadScript(t,true);
+  hideWater();currentLevel=1;renderSents();loadAndPlay();
 }
 
-function showSkel() {
-  document.getElementById('scContent').innerHTML=`<div class="skel" style="height:18px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:180px;margin-bottom:10px"></div><div class="skel" style="height:14px;width:130px"></div>`;
-}
-function renderCard() {
-  if (!allSentences.length) return;
+function showSkel(){document.getElementById('scContent').innerHTML='<div class="skel" style="height:18px;margin-bottom:10px"></div><div class="skel" style="height:18px;width:180px;margin-bottom:10px"></div><div class="skel" style="height:14px;width:130px"></div>';}
+function renderCard(){
+  if(!allSentences.length)return;
   const s=allSentences[0];
-  document.getElementById('scContent').innerHTML=`<div class="sc-text">${s.text||''}</div>${s.translation?`<div class="sc-trans">${s.translation}</div>`:''}<div class="sc-levels">${allSentences.length} levels ready</div>`;
+  document.getElementById('scContent').innerHTML=`<div class="sc-txt">${s.text||''}</div>${s.translation?`<div class="sc-trans">${s.translation}</div>`:''}<div class="sc-lvls">${allSentences.length} levels ready</div>`;
 }
 
 // ── SENTENCES ──
-function renderSents() {
+function renderSents(){
   const w=document.getElementById('sentWrap');
   document.getElementById('emptyMsg').classList.add('hidden');
   document.getElementById('compareView').classList.add('hidden');
-  w.classList.remove('hidden'); w.innerHTML='';
+  w.classList.remove('hidden');w.innerHTML='';
   allSentences.slice(0,currentLevel).forEach(s=>{
-    const c=document.createElement('div'); c.className='sentence-card';
-    c.innerHTML=`<div class="sentence-text">${s.text||''}</div>${s.translation?`<div class="sentence-trans"><div class="trans-bar"></div><div class="trans-text">${s.translation}</div></div>`:''}`;
+    const c=document.createElement('div');c.className='sent-card';
+    c.innerHTML=`<div class="sent-text">${s.text||''}</div>${s.translation?`<div class="sent-trans"><div class="trans-bar"></div><div class="trans-txt">${s.translation}</div></div>`:''}`;
     w.appendChild(c);
   });
   document.getElementById('lvlN').textContent=currentLevel;
 }
 
 // ── AUDIO ──
-async function loadAndPlay() {
-  if (!scriptAudioURL){setPhase('ready');return;}
+async function loadAndPlay(){
+  if(!scriptAudioURL){setPhase('ready');return;}
   setPhase('playing');
   const url=scriptAudioURL.startsWith('http')?scriptAudioURL:`${API}${scriptAudioURL}`;
-  audioEl=new Audio(url); audioEl.playbackRate=speed;
+  audioEl=new Audio(url);audioEl.playbackRate=speed;
   const endMs=parseInt(allSentences[currentLevel-1]?.end_time_ms||0);
   const endSec=endMs/1000;
   audioEl.ontimeupdate=()=>{if(endSec>0&&audioEl.currentTime>=endSec){audioEl.pause();setPhase('ready');}};
@@ -626,40 +712,39 @@ async function loadAndPlay() {
   try{await audioEl.play();}catch(e){setPhase('ready');}
 }
 
-function replayAudio() {
-  if (!audioEl&&scriptAudioURL){loadAndPlay();return;}
-  if (!audioEl) return;
+function replayAudio(){
+  if(!audioEl&&scriptAudioURL){loadAndPlay();return;}
+  if(!audioEl)return;
   const endMs=parseInt(allSentences[currentLevel-1]?.end_time_ms||0);
-  const endSec=endMs/1000;
-  audioEl.currentTime=0; audioEl.playbackRate=speed;
-  audioEl.ontimeupdate=()=>{if(endSec>0&&audioEl.currentTime>=endSec)audioEl.pause();};
+  audioEl.currentTime=0;audioEl.playbackRate=speed;
+  audioEl.ontimeupdate=()=>{if(endMs>0&&audioEl.currentTime>=endMs/1000)audioEl.pause();};
   audioEl.play().catch(()=>{});
 }
 
-function onSpeed() {
+function onSpd(){
   speed=parseFloat(document.getElementById('spdSlider').value);
   document.getElementById('spdLbl').textContent=speed.toFixed(1)+'x';
-  if(audioEl) audioEl.playbackRate=speed;
+  if(audioEl)audioEl.playbackRate=speed;
 }
 
 // ── RECORDING ──
-async function startRec() {
-  try {
+async function startRec(){
+  try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    recChunks=[]; mediaRec=new MediaRecorder(stream);
+    recChunks=[];mediaRec=new MediaRecorder(stream);
     mediaRec.ondataavailable=e=>{if(e.data.size>0)recChunks.push(e.data);};
-    mediaRec.start(); setPhase('recording');
-    // Don't play source audio during recording — it muddies the mic
-  } catch(e){alert('Microphone access required');}
+    mediaRec.start();setPhase('recording');
+    // No source audio during recording
+  }catch(e){alert('Microphone access required');}
 }
 function restartRec(){if(mediaRec){mediaRec.stop();mediaRec=null;}recChunks=[];startRec();}
 function toggleMute(){isMuted=!isMuted;if(audioEl)audioEl.volume=isMuted?0:1;document.getElementById('muteIco').textContent=isMuted?'🔇':'🔊';document.getElementById('muteLbl').textContent=isMuted?'MUTED':'SOUND';}
 
-async function stopRec() {
-  if(!mediaRec) return;
+async function stopRec(){
+  if(!mediaRec)return;
   setPhase('analyzing');
   await new Promise(r=>{mediaRec.onstop=r;mediaRec.stop();mediaRec.stream.getTracks().forEach(t=>t.stop());});
-  userBlob=new Blob(recChunks,{type:'audio/webm'});
+  const userBlob=new Blob(recChunks,{type:'audio/webm'});
   attempts++;
   const fd=new FormData();
   fd.append('user',userBlob,'user.webm');
@@ -675,10 +760,10 @@ async function stopRec() {
   fetchFeedback(score);
 }
 
-function showCompare(disp) {
+function showCompare(disp){
   setPhase('comparing');
   document.getElementById('sentWrap').classList.add('hidden');
-  const row=document.getElementById('wordRow'); row.innerHTML='';
+  const row=document.getElementById('wordRow');row.innerHTML='';
   allSentences.slice(0,currentLevel).forEach(s=>{
     (s.text||'').split(' ').forEach(w=>{const sp=document.createElement('span');sp.className='word good';sp.textContent=w+' ';row.appendChild(sp);});
   });
@@ -688,15 +773,16 @@ function showCompare(disp) {
   document.getElementById('scoreN').textContent=disp+'%';
   document.getElementById('scoreN').style.color=disp>=75?'var(--green)':'var(--orange)';
   document.getElementById('nextBtn').classList.toggle('hidden',disp<75);
-  document.getElementById('skipBtn').classList.toggle('hidden',attempts<3);
+  // Skip always visible
+  document.getElementById('skipBtn').classList.remove('hidden');
 }
 
-async function fetchFeedback(score) {
+async function fetchFeedback(score){
   const nat=localStorage.getItem('mimio_native')||'EN';
   try{
     const r=await fetch(`${API}/feedback`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({language:lang,native_language:nat,score,attempt_count:attempts,problem_words:[]})});
     const d=await r.json();
-    if(d.feedback){document.getElementById('teachText').textContent=d.feedback;document.getElementById('teachCard').classList.remove('hidden');}
+    if(d.feedback){document.getElementById('teachTxt').textContent=d.feedback;document.getElementById('teachCard').classList.remove('hidden');}
   }catch(e){}
 }
 
@@ -704,31 +790,31 @@ function tryAgain(){document.getElementById('teachCard').classList.add('hidden')
 function nextLevel(){if(currentLevel>=allSentences.length)return;currentLevel++;attempts=0;document.getElementById('teachCard').classList.add('hidden');document.getElementById('compareView').classList.add('hidden');renderSents();loadAndPlay();}
 
 // ── PHASES ──
-function setPhase(p) {
-  ['idleMsg','playingView','readyView','recView','analyzeView'].forEach(id=>document.getElementById(id).classList.add('hidden'));
-  document.getElementById('botCtrl').classList.remove('hidden');
+function setPhase(p){
+  ['idleMsg','playView','readyView','recView','analyzeView'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('bot').classList.remove('hidden');
   document.getElementById('compareView').classList.add('hidden');
-  if(p==='idle'){document.getElementById('idleMsg').classList.remove('hidden');}
-  else if(p==='playing'){document.getElementById('playingView').classList.remove('hidden');}
-  else if(p==='ready'){document.getElementById('readyView').classList.remove('hidden');}
-  else if(p==='recording'){document.getElementById('recView').classList.remove('hidden');}
-  else if(p==='analyzing'){document.getElementById('analyzeView').classList.remove('hidden');document.getElementById('botCtrl').classList.add('hidden');}
-  else if(p==='comparing'){document.getElementById('compareView').classList.remove('hidden');document.getElementById('botCtrl').classList.add('hidden');}
+  if(p==='idle')document.getElementById('idleMsg').classList.remove('hidden');
+  else if(p==='playing')document.getElementById('playView').classList.remove('hidden');
+  else if(p==='ready')document.getElementById('readyView').classList.remove('hidden');
+  else if(p==='recording')document.getElementById('recView').classList.remove('hidden');
+  else if(p==='analyzing'){document.getElementById('analyzeView').classList.remove('hidden');document.getElementById('bot').classList.add('hidden');}
+  else if(p==='comparing'){document.getElementById('compareView').classList.remove('hidden');document.getElementById('bot').classList.add('hidden');}
 }
 
-// ── WATER DRAIN ──
-function showWater() {
+// ── WATER ──
+function showWater(){
   const q=QUOTES[Math.floor(Math.random()*QUOTES.length)];
-  document.getElementById('qtext').textContent=q.t;
-  document.getElementById('qauthor').textContent='— '+q.a;
+  document.getElementById('qTxt').textContent=q.t;
+  document.getElementById('qAuth').textContent='— '+q.a;
   const el=document.getElementById('waterEl');
   el.classList.add('show');
   document.getElementById('waterBody').style.height='100%';
-  setTimeout(()=>{document.getElementById('quoteBox').classList.add('show');document.getElementById('waterBody').style.height='0%';},100);
+  setTimeout(()=>{document.getElementById('qBox').classList.add('show');document.getElementById('waterBody').style.height='0%';},100);
   setTimeout(()=>hideWater(),8100);
 }
 function hideWater(){
-  document.getElementById('quoteBox').classList.remove('show');
+  document.getElementById('qBox').classList.remove('show');
   setTimeout(()=>document.getElementById('waterEl').classList.remove('show'),500);
 }
 </script>
