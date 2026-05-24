@@ -139,7 +139,13 @@ struct ContentView: View {
                 .zIndex(10)
             }
         }
-        .onAppear { setupAudio() }
+        .onAppear {
+            setupAudio()
+            if appState.showScriptsOnAppear {
+                showScripts = true
+                appState.showScriptsOnAppear = false
+            }
+        }
         .onReceive(positionTimer) { _ in
             // Track source audio position during listen playback
             if let player = audioPlayer {
@@ -278,11 +284,7 @@ struct ContentView: View {
                 .cornerRadius(16)
             }
             .padding(.leading, 6)
-            Button {
-                Keychain.delete(key: "mimio_token")
-                UserDefaults.standard.removeObject(forKey: "mimio_user_id")
-                appState.token = nil
-            } label: {
+            Button { appState.logout() } label: {
                 Text("LOGOUT")
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .tracking(1)
@@ -311,6 +313,10 @@ struct ContentView: View {
                 Spacer()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if phase == .analyzing {
+            // Gap between stop and compare — pulsing dots, no other UI
+            AnalyzingPulseView()
+                .transition(.opacity)
         } else if phase == .recording {
             // Phase 3: blue source transcript animating while user records
             ScrollView {
@@ -355,6 +361,7 @@ struct ContentView: View {
         } else if isComparing {
             // Phase 4: synchronized dual visualization + score ring + buttons
             comparisonVisualization
+                .transition(.move(edge: .bottom).combined(with: .opacity))
         } else {
             // Static script text (loading / listen / playing / ready)
             // Vertically centred: eliminates dead space for short Level 1–2 scripts.
@@ -839,6 +846,7 @@ struct ContentView: View {
         audioPlayer?.volume = isMuted ? 0 : 1
         audioPlayer?.rate = Float(playbackSpeed)
         audioPlayer?.currentTime = 0   // always start from beginning (full-script file)
+        print("▶︎ playMimio level:\(currentLevel) endTime:\(currentEndTimeSec)s url:\(scriptAudioURL) muted:\(isMuted) vol:\(audioPlayer?.volume ?? -1)")
         audioPlayer?.play()
         sourcePosition = 0
         phase = .playing
@@ -892,8 +900,9 @@ struct ContentView: View {
         audioRecorder = try? AVAudioRecorder(url: url, settings: settings)
         audioRecorder?.record()
 
-        // Default recording speed: 0.75x so user can focus on accuracy
-        playbackSpeed = 0.75
+        // Default recording speed: 0.75x so user can focus on accuracy (no animation)
+        var tx = Transaction(); tx.disablesAnimations = true
+        withTransaction(tx) { playbackSpeed = 0.75 }
 
         // Replay source audio (muted) to drive transcript animation
         isMuted = true
@@ -923,7 +932,7 @@ struct ContentView: View {
         audioRecorder?.stop()
         audioRecorder = nil
         audioPlayer?.stop()
-        phase = .analyzing
+        withAnimation(.easeInOut(duration: 0.35)) { phase = .analyzing }
 
         guard let userURL = userAudioURL,
               let mimioData = mimioAudioData,
@@ -948,9 +957,11 @@ struct ContentView: View {
         }
 
         group.notify(queue: .main) {
-            userWordData = userWords
-            attemptCount += 1
-            phase = .comparing(score)
+            withAnimation(.easeInOut(duration: 0.4)) {
+                userWordData = userWords
+                attemptCount += 1
+                phase = .comparing(score)
+            }
             teacherFeedback = ""
             fetchTeacherFeedback(score: score, sourceWords: currentLevelWordData, userWords: userWords)
         }
@@ -1064,6 +1075,7 @@ struct ContentView: View {
         if let url = userAudioURL { try? FileManager.default.removeItem(at: url) }
         userAudioURL = nil
         playbackSpeed = 1.0
+        isMuted = false   // always unmute — startRecording() sets this to true
         if currentLevel <= allSentences.count {
             scriptText = allSentences[currentLevel - 1]["text"] ?? ""
             scriptTranslation = allSentences[currentLevel - 1]["translation"] ?? ""
@@ -1217,6 +1229,7 @@ struct SpeedSliderView: View {
                     .foregroundColor(mutedColor)
                 Slider(value: $speed, in: 0.5...1.5, step: 0.05)
                     .tint(tintColor)
+                    .animation(nil, value: speed)
                 Image(systemName: "hare.fill")
                     .font(.system(size: 11))
                     .foregroundColor(mutedColor)
@@ -1306,6 +1319,33 @@ struct PulsingSpeakerView: View {
         }
         .onAppear { pulsing = true }
         .onDisappear { pulsing = false }
+    }
+}
+
+// MARK: - Analyzing pulse (recording → feedback gap)
+struct AnalyzingPulseView: View {
+    @State private var dotCount = 0
+    private let timer = Timer.publish(every: 0.38, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 10) {
+                ForEach(0..<3, id: \.self) { i in
+                    Circle()
+                        .fill(Color(hex: "#FF9500"))
+                        .frame(width: 11, height: 11)
+                        .opacity(i <= dotCount ? 1.0 : 0.18)
+                        .scaleEffect(i <= dotCount ? 1.0 : 0.55)
+                        .animation(.easeInOut(duration: 0.22), value: dotCount)
+                }
+            }
+            Text("ANALYZING")
+                .font(.system(size: 9, weight: .bold, design: .monospaced))
+                .foregroundColor(Color(hex: "#FF9500").opacity(0.65))
+                .tracking(3)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onReceive(timer) { _ in dotCount = (dotCount + 1) % 3 }
     }
 }
 
