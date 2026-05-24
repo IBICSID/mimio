@@ -661,20 +661,46 @@ function selectScript(){
 }
 
 async function loadScript(prompt='everyday first-person narration',forceNew=false){
-  const did='web-'+(localStorage.getItem('mid')||(()=>{const id=Math.random().toString(36).slice(2);localStorage.setItem('mid',id);return id;})());
   showSkel();
   try{
-    const res=await fetch(`${API}/scripts/generate`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({prompt,language:lang,device_id:did,force_new:forceNew})});
+    // Use pre-seeded scripts list — no on-demand generation
+    const res=await fetch(`${API}/scripts/list?language=${lang}`,{headers:{'Authorization':`Bearer ${token}`}});
     const data=await res.json();
-    if(data.sentences?.length){allSentences=data.sentences;scriptAudioURL=data.audio_url||'';renderCard();}
+    if(data.scripts?.length){
+      // Store all scripts, show first one as default
+      window.allScripts=data.scripts;
+      const s=data.scripts[0];
+      allSentences=s.sentences;
+      scriptAudioURL=s.audio_url||'';
+      renderScriptList();
+    }
   }catch(e){console.error(e);}
+}
+
+function renderScriptList(){
+  if(!window.allScripts?.length)return;
+  const s=window.allScripts[0];
+  document.getElementById('scContent').innerHTML=`
+    <div class="sc-txt">${s.preview||''}</div>
+    ${s.translation?`<div class="sc-trans">${s.translation}</div>`:''}
+    <div class="sc-lvls">${s.sentence_count} levels · tap to start</div>
+  `;
+  // Show script count badge
+  const extra = window.allScripts.length > 1 ? `<div style="margin-top:8px;font-size:10px;color:var(--muted);font-family:'SF Mono',monospace">${window.allScripts.length} scripts available ↓</div>` : '';
+  document.getElementById('scContent').innerHTML += extra;
 }
 
 async function genCustom(){
   const t=document.getElementById('topicIn').value;
   if(!t)return;
   closeSheet();showWater();
-  await loadScript(t,true);
+  // Custom generation — only triggered by user explicitly
+  const did='web-'+(localStorage.getItem('mid')||(()=>{const id=Math.random().toString(36).slice(2);localStorage.setItem('mid',id);return id;})());
+  try{
+    const res=await fetch(`${API}/scripts/generate`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({prompt:t,language:lang,device_id:did,force_new:true})});
+    const data=await res.json();
+    if(data.sentences?.length){allSentences=data.sentences;scriptAudioURL=data.audio_url||'';}
+  }catch(e){console.error(e);}
   hideWater();currentLevel=1;renderSents();loadAndPlay();
 }
 
