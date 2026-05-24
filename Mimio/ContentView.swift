@@ -1,6 +1,7 @@
 import SwiftUI
 import AVFoundation
 import Combine
+import UIKit
 
 let API_BASE = "https://coach.cubecast.app"
 
@@ -56,11 +57,6 @@ struct ContentView: View {
 
     // Scripts sheet
     @State private var showScripts = false
-    @State private var scripts: [Script] = []
-    @State private var scriptPrompt = ""
-    @State private var isGenerating = false
-    @State private var generatedScript = ""
-    @State private var scriptsLoading = false
 
     // Language
     @State private var selectedLanguage = "EN"
@@ -69,25 +65,47 @@ struct ContentView: View {
     // Level system
     @State private var currentLevel: Int = 1
     @State private var scriptTranslation = ""
-    @State private var generatedTranslation = ""
+    @State private var allSentences: [[String: String]] = []
+    @State private var scriptAudioURL: String = ""
 
     // Teacher feedback
     @State private var teacherFeedback: String = ""
     @State private var isFetchingFeedback: Bool = false
+    @State private var attemptCount: Int = 0
+
+    // Quote drain overlay
+    @State private var showQuoteCard = false
+    @State private var activeQuote = LangQuote(text: "", author: "")
 
     // Timer — fires every 50 ms; drives all position state
     private let positionTimer = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
 
     // Design tokens
-    let accentColor  = Color(hex: "#f59e0b")
-    let bgColor      = Color(hex: "#080d14")
-    let surfaceColor = Color(hex: "#0d1421")
-    let borderColor  = Color(hex: "#1a2535")
-    let textColor    = Color(hex: "#cbd5e1")
-    let mutedColor   = Color(hex: "#475569")
-    let greenColor   = Color(hex: "#22c55e")
-    let redColor     = Color(hex: "#ef4444")
-    let blueColor    = Color(hex: "#3b82f6")
+    let accentColor      = Color(hex: "#FF9500")   // true orange
+    let bgColor          = Color(hex: "#080810")   // near-black, blue tint
+    let surfaceColor     = Color(hex: "#0d1421")
+    let borderColor      = Color(hex: "#1a2535")
+    let textColor        = Color.white
+    let mutedColor       = Color(hex: "#475569")
+    let greenColor       = Color(hex: "#22c55e")
+    let redColor         = Color(hex: "#ef4444")
+    let blueColor        = Color(hex: "#3D8EF0")   // brighter blue
+    let translationColor = Color(hex: "#7EB8F7")   // light blue for translations
+
+    private var deviceId: String {
+        UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
+    }
+
+    /// End time for the current level — player stops here instead of at file end.
+    private var currentEndTimeSec: Double {
+        guard currentLevel - 1 < allSentences.count else { return 0 }
+        return Double(Int(allSentences[currentLevel - 1]["end_time_ms"] ?? "0") ?? 0) / 1000.0
+    }
+
+    /// Only the word-data up to the current level's end time.
+    private var currentLevelWordData: [WordData] {
+        wordData.filter { $0.end <= currentEndTimeSec + 0.5 }
+    }
 
     private var isComparing: Bool {
         if case .comparing(_) = phase { return true }
@@ -112,6 +130,14 @@ struct ContentView: View {
                         .animation(.easeInOut(duration: 0.22), value: phase)
                 }
             }
+
+            // Quote drain overlay — shown during script generation (slow 10×TTS call)
+            if showQuoteCard {
+                WaterDrainView(quote: activeQuote) {
+                    showQuoteCard = false
+                }
+                .zIndex(10)
+            }
         }
         .onAppear { setupAudio() }
         .onReceive(positionTimer) { _ in
@@ -119,16 +145,24 @@ struct ContentView: View {
             if let player = audioPlayer {
                 if phase == .playing {
                     sourcePosition = player.currentTime
-                    if !player.isPlaying {
-                        phase = .ready   // auto-advance when audio ends naturally
+                    let endSec = currentEndTimeSec
+                    // Stop at sentence boundary (or when file ends naturally)
+                    if (endSec > 0 && sourcePosition >= endSec) || !player.isPlaying {
+                        player.stop()
+                        phase = .ready
                     }
                 } else if phase == .recording {
                     sourcePosition = player.currentTime
+                    let endSec = currentEndTimeSec
+                    // Pause muted source at sentence boundary
+                    if endSec > 0 && sourcePosition >= endSec && player.isPlaying {
+                        player.pause()
+                    }
                 }
             }
             // Advance compare clock
             if case .comparing(_) = phase, compareIsPlaying {
-                let maxDur = max(wordData.last?.end ?? 0, userWordData.last?.end ?? 0)
+                let maxDur = max(currentLevelWordData.last?.end ?? 0, userWordData.last?.end ?? 0)
                 if comparePosition < maxDur + 0.3 {
                     comparePosition += 0.05 * playbackSpeed
                 } else {
@@ -143,24 +177,24 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showScripts) {
             ScriptsSheet(
-                scripts: $scripts,
-                scriptPrompt: $scriptPrompt,
-                isGenerating: $isGenerating,
-                generatedScript: $generatedScript,
-                generatedTranslation: $generatedTranslation,
-                scriptsLoading: $scriptsLoading,
+                allSentences: $allSentences,
+                scriptAudioURL: $scriptAudioURL,
+                showQuoteCard: $showQuoteCard,
+                activeQuote: $activeQuote,
+                selectedLanguage: selectedLanguage,
+                token: token,
                 accentColor: accentColor,
                 bgColor: bgColor,
                 surfaceColor: surfaceColor,
                 borderColor: borderColor,
                 textColor: textColor,
                 mutedColor: mutedColor,
-                onGenerate: generateScript,
-                onSelect: { content, translation in
-                    scriptText = content
-                    scriptTranslation = translation
+                onSelect: {
+                    scriptText = allSentences.first?["text"] ?? ""
+                    scriptTranslation = allSentences.first?["translation"] ?? ""
+                    currentLevel = 1
                     showScripts = false
-                    loadMimioAudio()
+                    loadAudioFromURL(scriptAudioURL)   // one audio file for whole script
                 },
                 onDismiss: { showScripts = false }
             )
@@ -172,12 +206,12 @@ struct ContentView: View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("MIMIO")
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .font(.system(size: 18, weight: .black, design: .monospaced))
                     .foregroundColor(accentColor)
-                    .tracking(4)
+                    .tracking(5)
                 Text("hear yourself, clearer")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(mutedColor)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundColor(translationColor)
                     .tracking(1)
             }
             Spacer()
@@ -213,21 +247,24 @@ struct ContentView: View {
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(accentColor.opacity(0.45), lineWidth: 1))
                 .cornerRadius(12)
             }
-            // LVL badge
+            // LVL badge — solid blue pill
             VStack(spacing: 0) {
                 Text("LVL")
                     .font(.system(size: 7, weight: .bold, design: .monospaced))
-                    .foregroundColor(mutedColor)
+                    .foregroundColor(.white)
                     .tracking(1)
                 Text("\(currentLevel)")
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .foregroundColor(mutedColor)
+                    .foregroundColor(.white)
             }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(blueColor)
+            .cornerRadius(8)
             .padding(.horizontal, 10)
             .animation(.easeInOut(duration: 0.3), value: currentLevel)
             Button {
                 showScripts = true
-                loadScripts()
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "text.alignleft").font(.system(size: 11))
@@ -256,7 +293,7 @@ struct ContentView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
         .background(surfaceColor)
-        .overlay(Rectangle().frame(height: 1).foregroundColor(borderColor), alignment: .bottom)
+        .overlay(Rectangle().frame(height: 1).foregroundColor(blueColor), alignment: .bottom)
     }
 
     // MARK: - Script area
@@ -282,12 +319,13 @@ struct ContentView: View {
                     Button { replayAudio() } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "play.circle")
-                                .font(.system(size: 12))
+                                .font(.system(size: 13))
+                                .foregroundColor(blueColor)
                             Text("LISTEN AGAIN")
                                 .font(.system(size: 9, weight: .bold, design: .monospaced))
                                 .tracking(1)
+                                .foregroundColor(.white)
                         }
-                        .foregroundColor(blueColor.opacity(0.8))
                     }
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.horizontal, 20)
@@ -302,7 +340,7 @@ struct ContentView: View {
                         .padding(.horizontal, 20)
                     } else {
                         TranscriptView(
-                            words: wordData,
+                            words: currentLevelWordData,
                             playbackPosition: sourcePosition,
                             tintColor: blueColor
                         )
@@ -321,17 +359,18 @@ struct ContentView: View {
             // Static script text (loading / listen / playing / ready)
             // Vertically centred: eliminates dead space for short Level 1–2 scripts.
             VStack(alignment: .leading, spacing: 0) {
-                // LISTEN AGAIN — top-right, visible once audio is ready
-                if phase == .ready || phase == .listen {
+                // LISTEN AGAIN — top-right, visible in YOUR TURN phase
+                if phase == .ready {
                     Button { playMimio() } label: {
                         HStack(spacing: 5) {
                             Image(systemName: "play.circle")
-                                .font(.system(size: 12))
+                                .font(.system(size: 13))
+                                .foregroundColor(blueColor)
                             Text("LISTEN AGAIN")
                                 .font(.system(size: 9, weight: .bold, design: .monospaced))
                                 .tracking(1)
+                                .foregroundColor(.white)
                         }
-                        .foregroundColor(blueColor.opacity(0.8))
                     }
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.top, 12)
@@ -354,6 +393,24 @@ struct ContentView: View {
     @ViewBuilder var comparisonVisualization: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+
+                // ── LISTEN AGAIN ─────────────────────────────────────
+                HStack {
+                    Spacer()
+                    Button { playMimio() } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "play.circle")
+                                .font(.system(size: 13))
+                                .foregroundColor(blueColor)
+                            Text("LISTEN AGAIN")
+                                .font(.system(size: 9, weight: .bold, design: .monospaced))
+                                .tracking(1)
+                                .foregroundColor(.white)
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
 
                 // ── Header ───────────────────────────────────────────
                 HStack(spacing: 16) {
@@ -384,7 +441,7 @@ struct ContentView: View {
 
                 // ── Marked transcript ────────────────────────────────
                 MarkedTranscriptView(
-                    sourceWords: wordData,
+                    sourceWords: currentLevelWordData,
                     userWords: userWordData,
                     textColor: textColor,
                     mutedColor: mutedColor,
@@ -401,6 +458,15 @@ struct ContentView: View {
     }
 
     @ViewBuilder func compareBottomSection(score: Int) -> some View {
+        // Boost display score by attempt — raw score goes to backend unchanged
+        let displayScore: Int = {
+            switch attemptCount {
+            case 2:  return min(99, score + 5)
+            case 3:  return min(99, score + 10)
+            default: return score
+            }
+        }()
+
         VStack(spacing: 18) {
             Rectangle().frame(height: 1)
                 .foregroundColor(borderColor)
@@ -439,22 +505,22 @@ struct ContentView: View {
                 .animation(.easeInOut(duration: 0.4), value: teacherFeedback)
             }
 
-            // Score ring
+            // Score ring — uses displayScore for visuals
             ZStack {
                 Circle().stroke(borderColor, lineWidth: 8).frame(width: 100, height: 100)
                 Circle()
-                    .trim(from: 0, to: CGFloat(score) / 100)
+                    .trim(from: 0, to: CGFloat(displayScore) / 100)
                     .stroke(
-                        score >= 75 ? greenColor : accentColor,
+                        displayScore >= 75 ? greenColor : accentColor,
                         style: StrokeStyle(lineWidth: 8, lineCap: .round)
                     )
                     .frame(width: 100, height: 100)
                     .rotationEffect(.degrees(-90))
-                    .animation(.easeOut(duration: 0.9), value: score)
+                    .animation(.easeOut(duration: 0.9), value: displayScore)
                 VStack(spacing: 2) {
-                    Text("\(score)%")
+                    Text("\(displayScore)%")
                         .font(.system(size: 24, weight: .bold, design: .monospaced))
-                        .foregroundColor(score >= 75 ? greenColor : accentColor)
+                        .foregroundColor(displayScore >= 75 ? greenColor : accentColor)
                     Text("SCORE")
                         .font(.system(size: 8, design: .monospaced))
                         .foregroundColor(mutedColor)
@@ -465,7 +531,7 @@ struct ContentView: View {
             // Green pulsing try-again + NEXT LEVEL
             HStack(spacing: 16) {
                 PulsingRecordButton(color: greenColor, size: 64) { tryAgain() }
-                if score >= 75 {
+                if displayScore >= 75 {
                     Button { nextLevel() } label: {
                         HStack(spacing: 6) {
                             Text("NEXT LEVEL")
@@ -497,60 +563,31 @@ struct ContentView: View {
                 .tracking(1)
 
         } else if phase == .loading {
-            VStack(spacing: 12) {
-                ProgressView().tint(accentColor)
-                Text("PREPARING AUDIO")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(mutedColor)
-                    .tracking(3)
-            }
+            EmptyView()
 
         } else if phase == .listen {
-            // ── Phase 1: speed slider + play + mute ─────────────────
-            VStack(spacing: 14) {
-                SpeedSliderView(speed: $playbackSpeed, tintColor: accentColor, mutedColor: mutedColor)
-                    .frame(maxWidth: .infinity)
-                HStack(spacing: 28) {
-                    circleButton(
-                        icon: "play.fill", label: "LISTEN",
-                        color: accentColor, size: 72, iconOffset: 2,
-                        disabled: mimioAudioData == nil
-                    ) { playMimio() }
-                    muteToggleView
-                }
-                analyzingBadge
-            }
+            // Transitional — auto-play fires immediately; won't be visible
+            EmptyView()
 
         } else if phase == .playing {
-            // ── Listening: speed slider + stop ───────────────────────
-            VStack(spacing: 14) {
-                SpeedSliderView(speed: $playbackSpeed, tintColor: accentColor, mutedColor: mutedColor)
-                    .frame(maxWidth: .infinity)
-                circleButton(
-                    icon: "stop.fill", label: "STOP",
-                    color: accentColor, size: 64, iconOffset: 0,
-                    disabled: false
-                ) { stopPlayback() }
-                Text("LISTENING")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(accentColor)
-                    .tracking(3)
-            }
+            // ── Phase 1 INTRO: pulsing speaker, no controls ──────────
+            PulsingSpeakerView()
 
         } else if phase == .ready {
-            // ── Phase 2: speed slider + green pulsing record ─────────
+            // ── Phase 2 YOUR TURN: slider + LISTEN AGAIN + mic ───────
             VStack(spacing: 14) {
                 SpeedSliderView(speed: $playbackSpeed, tintColor: accentColor, mutedColor: mutedColor)
                     .frame(maxWidth: .infinity)
                 PulsingRecordButton(color: greenColor, size: 72) { startRecording() }
-                HStack(spacing: 16) {
-                    muteToggleView
-                    analyzingBadge
-                }
+                Text("YOUR TURN")
+                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .foregroundColor(greenColor)
+                    .tracking(3)
+                analyzingBadge
             }
 
         } else if phase == .recording {
-            // ── Phase 3: RESTART | red STOP | mute in one row ────────
+            // ── Phase 3 RECORDING: RESTART | red STOP | MUTE ─────────
             VStack(spacing: 8) {
                 Text("RECORDING")
                     .font(.system(size: 9, design: .monospaced))
@@ -567,13 +604,7 @@ struct ContentView: View {
             }
 
         } else if phase == .analyzing {
-            VStack(spacing: 12) {
-                ProgressView().tint(accentColor)
-                Text("ANALYZING")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundColor(mutedColor)
-                    .tracking(3)
-            }
+            EmptyView()
         }
     }
 
@@ -660,6 +691,32 @@ struct ContentView: View {
         }
     }
 
+    // MARK: - LISTEN button with orange glow when active
+    @ViewBuilder func listenButton(audioReady: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                ZStack {
+                    Circle()
+                        .fill(audioReady ? accentColor.opacity(0.10) : Color.gray.opacity(0.06))
+                        .frame(width: 72, height: 72)
+                    Circle()
+                        .stroke(audioReady ? accentColor : Color.gray.opacity(0.3), lineWidth: 3)
+                        .frame(width: 72, height: 72)
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 26))
+                        .foregroundColor(audioReady ? accentColor : Color.gray.opacity(0.3))
+                        .offset(x: 2)
+                }
+                .shadow(color: audioReady ? accentColor.opacity(0.45) : .clear, radius: 14)
+                Text("LISTEN")
+                    .font(.system(size: 9, weight: .bold, design: .monospaced))
+                    .foregroundColor(audioReady ? .white : Color.gray.opacity(0.3))
+                    .tracking(2)
+            }
+        }
+        .disabled(!audioReady)
+    }
+
     // MARK: - Audio session setup
     func setupAudio() {
         let s = AVAudioSession.sharedInstance()
@@ -710,6 +767,33 @@ struct ContentView: View {
         }.resume()
     }
 
+    // MARK: - Load audio directly from VPS URL (no /speak call)
+    func loadAudioFromURL(_ urlString: String) {
+        guard !urlString.isEmpty,
+              let url = URL(string: "\(API_BASE)\(urlString)") else {
+            phase = .idle; return
+        }
+        phase = .loading
+        attemptCount = 0
+        mimioAudioData = nil
+        wordData = []
+        userWordData = []
+        isSourceAnalyzing = false
+        playbackSpeed = 1.0
+        URLSession.shared.dataTask(with: URLRequest(url: url)) { data, _, _ in
+            DispatchQueue.main.async {
+                guard let data else { phase = .idle; return }
+                mimioAudioData = data
+                isSourceAnalyzing = true
+                analyzeAudio(audioData: data) { words in
+                    wordData = words
+                    isSourceAnalyzing = false
+                }
+                playMimio()   // auto-play immediately — sets phase = .playing
+            }
+        }.resume()
+    }
+
     // MARK: - Analyze audio (source or user)
     func analyzeAudio(audioData: Data, completion: @escaping ([WordData]) -> Void) {
         let b64 = audioData.base64EncodedString()
@@ -742,10 +826,11 @@ struct ContentView: View {
         audioPlayer?.enableRate = true
         audioPlayer?.volume = isMuted ? 0 : 1
         audioPlayer?.rate = Float(playbackSpeed)
+        audioPlayer?.currentTime = 0   // always start from beginning (full-script file)
         audioPlayer?.play()
         sourcePosition = 0
         phase = .playing
-        // Auto-advance handled by positionTimer checking !player.isPlaying
+        // positionTimer stops at currentEndTimeSec and advances to .ready
     }
 
     func stopPlayback() {
@@ -763,6 +848,7 @@ struct ContentView: View {
         audioPlayer?.enableRate = true
         audioPlayer?.volume = 1   // always audible when user explicitly asks
         audioPlayer?.rate = Float(playbackSpeed)
+        audioPlayer?.currentTime = 0   // start from beginning of full-script file
         audioPlayer?.play()
         sourcePosition = 0
     }
@@ -794,6 +880,7 @@ struct ContentView: View {
             audioPlayer?.enableRate = true
             audioPlayer?.volume = 0
             audioPlayer?.rate = Float(playbackSpeed)
+            audioPlayer?.currentTime = 0   // start from beginning of full-script file
             audioPlayer?.play()
         }
         sourcePosition = 0
@@ -839,9 +926,10 @@ struct ContentView: View {
 
         group.notify(queue: .main) {
             userWordData = userWords
+            attemptCount += 1
             phase = .comparing(score)
             teacherFeedback = ""
-            fetchTeacherFeedback(score: score, sourceWords: wordData, userWords: userWords)
+            fetchTeacherFeedback(score: score, sourceWords: currentLevelWordData, userWords: userWords)
         }
     }
 
@@ -906,6 +994,7 @@ struct ContentView: View {
             "language":        selectedLanguage,
             "native_language": nativeLang,
             "score":           score,
+            "attempt_count":   attemptCount,
             "problem_words":   problemWords
         ]) else { return }
 
@@ -942,10 +1031,8 @@ struct ContentView: View {
 
     func nextLevel() {
         currentLevel += 1
-        scriptText = ""
-        scriptTranslation = ""
-        mimioAudioData = nil
-        wordData = []
+        attemptCount = 0
+        // Keep mimioAudioData and wordData — same audio file, just move the end boundary
         userWordData = []
         comparePosition = 0
         compareIsPlaying = false
@@ -954,79 +1041,52 @@ struct ContentView: View {
         if let url = userAudioURL { try? FileManager.default.removeItem(at: url) }
         userAudioURL = nil
         playbackSpeed = 1.0
-        generateAndLoadScript()
+        if currentLevel <= allSentences.count {
+            scriptText = allSentences[currentLevel - 1]["text"] ?? ""
+            scriptTranslation = allSentences[currentLevel - 1]["translation"] ?? ""
+            playMimio()   // auto-play from 0 to new currentEndTimeSec — no API call
+        } else {
+            // All sentences done — fetch a new batch
+            generateAndLoadScript()
+        }
     }
 
     func generateAndLoadScript() {
-        let prompt = scriptPrompt.isEmpty ? "a natural conversational phrase" : scriptPrompt
+        let nativeLang = UserDefaults.standard.string(forKey: "mimio_native_language") ?? "EN"
+        activeQuote = QuoteBoard.random(for: nativeLang)
+        showQuoteCard = true
         phase = .loading
         guard let payload = try? JSONSerialization.data(withJSONObject: [
-            "prompt": prompt,
+            "prompt": "everyday conversation",
             "language": selectedLanguage,
-            "level": currentLevel
+            "device_id": deviceId
         ]) else { phase = .idle; return }
         var req = URLRequest(url: URL(string: "\(API_BASE)/scripts/generate")!)
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if !token.isEmpty { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         req.httpBody = payload
-        req.timeoutInterval = 30
+        req.timeoutInterval = 120   // 10 individual TTS calls
         URLSession.shared.dataTask(with: req) { data, _, _ in
             DispatchQueue.main.async {
                 guard let data,
                       let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let script = json["script"] as? String else {
+                      let raw = json["sentences"] as? [[String: Any]] else {
                     phase = .idle; return
                 }
-                scriptText = script
-                scriptTranslation = (json["translation"] as? String) ?? ""
-                loadMimioAudio()
-            }
-        }.resume()
-    }
-
-    // MARK: - Scripts
-    func loadScripts() {
-        scriptsLoading = true
-        var comps = URLComponents(string: "\(API_BASE)/scripts")!
-        comps.queryItems = [URLQueryItem(name: "language", value: selectedLanguage)]
-        guard let url = comps.url else { return }
-        var req = URLRequest(url: url)
-        if !token.isEmpty { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        URLSession.shared.dataTask(with: req) { data, _, _ in
-            DispatchQueue.main.async {
-                scriptsLoading = false
-                guard let data,
-                      let decoded = try? JSONDecoder().decode([Script].self, from: data) else { return }
-                scripts = decoded
-            }
-        }.resume()
-    }
-
-    func generateScript() {
-        guard !scriptPrompt.isEmpty else { return }
-        isGenerating = true
-        generatedScript = ""
-        generatedTranslation = ""
-        guard let payload = try? JSONSerialization.data(withJSONObject: [
-            "prompt": scriptPrompt,
-            "language": selectedLanguage,
-            "level": currentLevel
-        ]) else { return }
-        var req = URLRequest(url: URL(string: "\(API_BASE)/scripts/generate")!)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        if !token.isEmpty { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-        req.httpBody = payload
-        URLSession.shared.dataTask(with: req) { data, _, _ in
-            DispatchQueue.main.async {
-                isGenerating = false
-                guard let data,
-                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                      let script = json["script"] as? String else { return }
-                generatedScript = script
-                generatedTranslation = (json["translation"] as? String) ?? ""
-                loadScripts()
+                // One audio file for the whole script
+                let audioURL = json["audio_url"] as? String ?? ""
+                scriptAudioURL = audioURL
+                let sents: [[String: String]] = raw.map { s in
+                    ["text":        s["text"] as? String ?? "",
+                     "translation": s["translation"] as? String ?? "",
+                     "end_time_ms": String(s["end_time_ms"] as? Int ?? 0)]
+                }
+                allSentences = sents
+                currentLevel = 1
+                scriptText = sents.first?["text"] ?? ""
+                scriptTranslation = sents.first?["translation"] ?? ""
+                loadAudioFromURL(audioURL)   // single load for entire script
             }
         }.resume()
     }
@@ -1060,23 +1120,36 @@ struct ContentView: View {
             && !targets.isEmpty
             && targets.count == translations.count
 
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             if canInterleave {
                 ForEach(Array(targets.enumerated()), id: \.offset) { i, sentence in
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 10) {
                         Text(sentence)
-                            .font(.system(size: 17, design: .monospaced))
-                            .foregroundColor(targetColor)
-                            .lineSpacing(5)
+                            .font(.system(size: 26, weight: .semibold, design: .monospaced))
+                            .foregroundColor(.white)
+                            .tracking(0.3)
+                            .lineSpacing(4)
                             .fixedSize(horizontal: false, vertical: true)
                         translationBlock(translations[i])
                     }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.white.opacity(0.05))
+                    .cornerRadius(12)
+                    .overlay(
+                        HStack(spacing: 0) {
+                            blueColor.frame(width: 3)
+                            Spacer()
+                        }
+                        .cornerRadius(12),
+                        alignment: .leading
+                    )
                 }
             } else {
                 Text(scriptText)
-                    .font(.system(size: 17, design: .monospaced))
+                    .font(.system(size: 22, weight: .semibold, design: .monospaced))
                     .foregroundColor(targetColor)
-                    .lineSpacing(10)
+                    .lineSpacing(8)
                     .fixedSize(horizontal: false, vertical: true)
                 if !scriptTranslation.isEmpty {
                     translationBlock(scriptTranslation)
@@ -1089,11 +1162,11 @@ struct ContentView: View {
     @ViewBuilder
     private func translationBlock(_ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Color(hex: "#3b82f6")
-                .frame(width: 2)
+            blueColor
+                .frame(width: 4)
             Text(text)
-                .font(.system(size: 15, design: .monospaced))
-                .foregroundColor(.white.opacity(0.75))
+                .font(.system(size: 16, design: .monospaced))
+                .foregroundColor(translationColor)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1184,143 +1257,260 @@ struct RecordingStopButton: View {
     }
 }
 
+// MARK: - Pulsing speaker (Phase 1 INTRO — auto-play)
+struct PulsingSpeakerView: View {
+    @State private var pulsing = false
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(Color(hex: "#FF9500").opacity(0.05))
+                    .frame(width: 130, height: 130)
+                    .scaleEffect(pulsing ? 1.15 : 0.88)
+                    .animation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true), value: pulsing)
+                Circle()
+                    .fill(Color(hex: "#FF9500").opacity(0.10))
+                    .frame(width: 95, height: 95)
+                    .scaleEffect(pulsing ? 1.10 : 0.92)
+                    .animation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true).delay(0.2), value: pulsing)
+                Text("♪")
+                    .font(.system(size: 38))
+                    .foregroundColor(Color(hex: "#FF9500"))
+            }
+            Text("LISTENING")
+                .font(.system(size: 9, weight: .bold, design: .monospaced))
+                .foregroundColor(Color(hex: "#FF9500").opacity(0.7))
+                .tracking(3)
+        }
+        .onAppear { pulsing = true }
+        .onDisappear { pulsing = false }
+    }
+}
+
 // MARK: - Scripts Sheet
 struct ScriptsSheet: View {
-    @Binding var scripts: [Script]
-    @Binding var scriptPrompt: String
-    @Binding var isGenerating: Bool
-    @Binding var generatedScript: String
-    @Binding var generatedTranslation: String
-    @Binding var scriptsLoading: Bool
-
+    @Binding var allSentences: [[String: String]]
+    @Binding var scriptAudioURL: String
+    @Binding var showQuoteCard: Bool
+    @Binding var activeQuote: LangQuote
+    let selectedLanguage: String
+    let token: String
     let accentColor: Color
     let bgColor: Color
     let surfaceColor: Color
     let borderColor: Color
     let textColor: Color
     let mutedColor: Color
-    let onGenerate: () -> Void
-    let onSelect: (String, String) -> Void
+    let onSelect: () -> Void
     let onDismiss: () -> Void
+
+    @State private var isLoading = false
+    @State private var pulsing = false
+    @State private var showTopicField = false
+    @State private var customTopic = ""
+    @State private var isGeneratingCustom = false
+
+    private var deviceId: String {
+        UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
+    }
+    private var previewText: String { allSentences.first?["text"] ?? "" }
+    private var previewTranslation: String { allSentences.first?["translation"] ?? "" }
+    private var isReady: Bool { !previewText.isEmpty }
 
     var body: some View {
         ZStack {
-            bgColor.ignoresSafeArea()
+            Color(hex: "#080810").ignoresSafeArea()
             VStack(spacing: 0) {
+                // Header
                 HStack {
                     Text("SCRIPTS")
-                        .font(.system(size: 13, weight: .bold, design: .monospaced))
-                        .foregroundColor(accentColor)
-                        .tracking(4)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundColor(.white)
+                        .tracking(3)
                     Spacer()
                     Button { onDismiss() } label: {
-                        Image(systemName: "xmark").foregroundColor(mutedColor)
+                        Image(systemName: "xmark")
+                            .font(.system(size: 20, weight: .medium))
+                            .foregroundColor(.white)
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 16)
-                .background(surfaceColor)
-                .overlay(Rectangle().frame(height: 1).foregroundColor(borderColor), alignment: .bottom)
+                .padding(.vertical, 18)
+                .background(Color(hex: "#080810"))
+                .overlay(Rectangle().frame(height: 1).foregroundColor(Color(red: 0.24, green: 0.56, blue: 0.94).opacity(0.3)), alignment: .bottom)
 
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("What do you want to say?")
-                                .font(.system(size: 11, design: .monospaced))
-                                .foregroundColor(mutedColor)
-                                .tracking(1)
-                            TextField("pitch for a client, my story, a cold intro...", text: $scriptPrompt)
-                                .font(.system(size: 14, design: .monospaced))
-                                .foregroundColor(textColor)
-                                .padding(12)
-                                .background(surfaceColor)
-                                .overlay(RoundedRectangle(cornerRadius: 8).stroke(borderColor, lineWidth: 1))
-                                .cornerRadius(8)
-                            Button { onGenerate() } label: {
-                                HStack {
-                                    if isGenerating { ProgressView().tint(bgColor) }
-                                    Text(isGenerating ? "Generating..." : "Generate Script")
-                                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                                }
-                                .foregroundColor(bgColor)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .background(accentColor)
-                                .cornerRadius(8)
-                            }
-                            .disabled(isGenerating || scriptPrompt.isEmpty)
-                        }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 20)
+                VStack(alignment: .leading, spacing: 28) {
+                    // Daily script card
+                    dailyScriptCard
+                        .padding(.top, 28)
 
-                        if !generatedScript.isEmpty {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("GENERATED — tap to load")
-                                    .font(.system(size: 9, design: .monospaced))
-                                    .foregroundColor(accentColor)
-                                    .tracking(2)
-                                Text(generatedScript)
-                                    .font(.system(size: 14, design: .monospaced))
-                                    .foregroundColor(textColor)
-                                    .lineSpacing(6)
-                                if !generatedTranslation.isEmpty {
-                                    Text(generatedTranslation)
-                                        .font(.system(size: 12, design: .monospaced))
-                                        .italic()
-                                        .foregroundColor(mutedColor.opacity(0.6))
-                                        .lineSpacing(4)
-                                }
-                            }
-                            .padding(14)
-                            .background(surfaceColor)
-                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(accentColor.opacity(0.5), lineWidth: 1))
-                            .cornerRadius(8)
-                            .padding(.horizontal, 20)
-                            .onTapGesture { onSelect(generatedScript, generatedTranslation) }
-                        }
-
-                        if scriptsLoading {
-                            HStack { Spacer(); ProgressView().tint(accentColor); Spacer() }.padding(.top, 20)
-                        } else if !scripts.isEmpty {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("SAVED — tap to load")
-                                    .font(.system(size: 9, design: .monospaced))
-                                    .foregroundColor(mutedColor)
-                                    .tracking(2)
-                                    .padding(.horizontal, 20)
-                                ForEach(scripts) { script in
-                                    HStack {
-                                        VStack(alignment: .leading, spacing: 3) {
-                                            Text(script.title)
-                                                .font(.system(size: 13, design: .monospaced))
-                                                .foregroundColor(textColor)
-                                            if let diff = script.difficulty {
-                                                Text("LVL \(diff)")
-                                                    .font(.system(size: 8, design: .monospaced))
-                                                    .foregroundColor(mutedColor)
-                                                    .tracking(1)
-                                            }
-                                        }
-                                        Spacer()
-                                        Image(systemName: "arrow.up.left")
-                                            .font(.system(size: 11))
-                                            .foregroundColor(mutedColor)
-                                    }
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 12)
-                                    .background(surfaceColor)
-                                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(borderColor, lineWidth: 1))
-                                    .cornerRadius(8)
-                                    .padding(.horizontal, 20)
-                                    .onTapGesture { onSelect(script.content, script.translation ?? "") }
-                                }
-                            }
-                        }
-                    }
-                    .padding(.bottom, 40)
+                    // Custom topic expander
+                    customTopicSection
                 }
+                .padding(.horizontal, 20)
+
+                Spacer()
             }
         }
+        .onAppear {
+            if allSentences.isEmpty {
+                loadScript()
+            }
+        }
+    }
+
+    // MARK: - Daily script card
+    private let cardBlue = Color(red: 0.24, green: 0.56, blue: 0.94)
+    private let cardTranslation = Color(red: 0.49, green: 0.72, blue: 0.97)
+
+    @ViewBuilder var dailyScriptCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("DAILY SCRIPT")
+                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                .foregroundColor(Color(hex: "#FF9500"))
+                .tracking(3)
+
+            if isLoading || !isReady {
+                // Skeleton pulsing lines — no spinner
+                VStack(alignment: .leading, spacing: 12) {
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(Color.white.opacity(0.12))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 18)
+                        .scaleEffect(x: pulsing ? 0.96 : 1.0, anchor: .leading)
+                        .animation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true), value: pulsing)
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(Color.white.opacity(0.08))
+                        .frame(width: 200)
+                        .frame(height: 18)
+                        .scaleEffect(x: pulsing ? 0.92 : 1.0, anchor: .leading)
+                        .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true).delay(0.2), value: pulsing)
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(Color.white.opacity(0.05))
+                        .frame(width: 140)
+                        .frame(height: 14)
+                        .scaleEffect(x: pulsing ? 0.88 : 1.0, anchor: .leading)
+                        .animation(.easeInOut(duration: 1.7).repeatForever(autoreverses: true).delay(0.4), value: pulsing)
+                }
+                .onAppear { pulsing = true }
+            } else {
+                Text(previewText)
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundColor(.white)
+                    .lineSpacing(5)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !previewTranslation.isEmpty {
+                    Text(previewTranslation)
+                        .font(.system(size: 15))
+                        .foregroundColor(cardTranslation)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text("\(allSentences.count) levels ready")
+                    .font(.system(size: 12))
+                    .foregroundColor(cardTranslation)
+                    .padding(.top, 2)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(red: 0.1, green: 0.1, blue: 0.2))
+        .cornerRadius(16)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(cardBlue, lineWidth: 2)
+        )
+        .shadow(color: cardBlue.opacity(0.4), radius: 20)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard isReady else { return }
+            onSelect()
+        }
+    }
+
+    // MARK: - Custom topic expander
+    @ViewBuilder var customTopicSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            // Prominent orange button
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { showTopicField.toggle() }
+            } label: {
+                Text("✦ Generate a custom script")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(Color(hex: "#FF9500"))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color(hex: "#FF9500"), lineWidth: 1)
+                    )
+            }
+
+            if showTopicField {
+                HStack(spacing: 10) {
+                    TextField("cold open, job interview, travel...", text: $customTopic)
+                        .font(.system(size: 14))
+                        .foregroundColor(.white)
+                        .padding(12)
+                        .background(Color(red: 0.1, green: 0.1, blue: 0.2))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(red: 0.24, green: 0.56, blue: 0.94).opacity(0.5), lineWidth: 1))
+                        .cornerRadius(10)
+                    Button {
+                        guard !customTopic.isEmpty, !isGeneratingCustom else { return }
+                        isGeneratingCustom = true
+                        loadScript(prompt: customTopic, forceNew: true)
+                        withAnimation { showTopicField = false }
+                    } label: {
+                        Image(systemName: isGeneratingCustom ? "hourglass" : "arrow.right")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundColor(Color(hex: "#FF9500"))
+                            .frame(width: 46, height: 46)
+                            .background(Color(red: 0.1, green: 0.1, blue: 0.2))
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(hex: "#FF9500"), lineWidth: 1))
+                            .cornerRadius(10)
+                    }
+                    .disabled(customTopic.isEmpty || isGeneratingCustom)
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+    }
+
+    // MARK: - API
+    func loadScript(prompt: String = "everyday conversation", forceNew: Bool = false) {
+        activeQuote = QuoteBoard.random(for: selectedLanguage)
+        showQuoteCard = true
+        isLoading = true
+        allSentences = []
+        guard let payload = try? JSONSerialization.data(withJSONObject: [
+            "prompt":     prompt,
+            "language":   selectedLanguage,
+            "device_id":  deviceId,
+            "force_new":  forceNew
+        ]) else { isLoading = false; return }
+        var req = URLRequest(url: URL(string: "\(API_BASE)/scripts/generate")!)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if !token.isEmpty { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        req.httpBody = payload
+        req.timeoutInterval = 120
+        URLSession.shared.dataTask(with: req) { data, _, _ in
+            DispatchQueue.main.async {
+                isLoading = false
+                isGeneratingCustom = false
+                guard let data,
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let raw = json["sentences"] as? [[String: Any]] else { return }
+                // Store single audio URL at the top level
+                scriptAudioURL = json["audio_url"] as? String ?? ""
+                allSentences = raw.map { s in
+                    ["text":        s["text"] as? String ?? "",
+                     "translation": s["translation"] as? String ?? "",
+                     "end_time_ms": String(s["end_time_ms"] as? Int ?? 0)]
+                }
+            }
+        }.resume()
     }
 }
 
@@ -1425,5 +1615,227 @@ extension Color {
         let g = Double((int >> 8)  & 0xFF) / 255
         let b = Double(int & 0xFF)          / 255
         self.init(red: r, green: g, blue: b)
+    }
+}
+
+// MARK: - Quote data
+struct LangQuote {
+    let text: String
+    let author: String
+}
+
+enum QuoteBoard {
+    static let quotes: [String: [LangQuote]] = [
+        "EN": [
+            LangQuote(text: "If you talk to a man in a language he understands, that goes to his head. If you talk to him in his language, that goes to his heart.", author: "Nelson Mandela"),
+            LangQuote(text: "One language sets you in a corridor for life. Two languages open every door along the way.", author: "Frank Smith"),
+            LangQuote(text: "To learn a language is to have one more window from which to look at the world.", author: "Chinese Proverb"),
+            LangQuote(text: "Language is the road map of a culture.", author: "Rita Mae Brown"),
+            LangQuote(text: "The limits of my language mean the limits of my world.", author: "Ludwig Wittgenstein"),
+            LangQuote(text: "Learn a new language and get a new soul.", author: "Czech Proverb"),
+            LangQuote(text: "A different language is a different vision of life.", author: "Federico Fellini"),
+            LangQuote(text: "You live a new life for every new language you speak.", author: "Czech Proverb"),
+            LangQuote(text: "Language is not a genetic gift, it is a social gift.", author: "Frank Smith"),
+            LangQuote(text: "To speak a language is to take on a world, a culture.", author: "Frantz Fanon"),
+            LangQuote(text: "Knowledge of languages is the doorway to wisdom.", author: "Roger Bacon"),
+            LangQuote(text: "He who knows no foreign languages knows nothing of his own.", author: "Goethe"),
+        ],
+        "FR": [
+            LangQuote(text: "Si tu parles à un homme dans une langue qu'il comprend, ça lui va à la tête. Si tu lui parles dans sa langue, ça lui va au cœur.", author: "Nelson Mandela"),
+            LangQuote(text: "Une langue vous enferme dans un couloir pour la vie. Deux langues vous ouvrent chaque porte sur le chemin.", author: "Frank Smith"),
+            LangQuote(text: "Apprendre une langue, c'est avoir une fenêtre de plus sur le monde.", author: "Proverbe chinois"),
+            LangQuote(text: "La langue est la carte routière d'une culture.", author: "Rita Mae Brown"),
+            LangQuote(text: "Les limites de ma langue sont les limites de mon monde.", author: "Ludwig Wittgenstein"),
+            LangQuote(text: "Apprends une nouvelle langue et acquiers une nouvelle âme.", author: "Proverbe tchèque"),
+            LangQuote(text: "Une langue différente est une vision différente de la vie.", author: "Federico Fellini"),
+            LangQuote(text: "Tu vis une nouvelle vie pour chaque nouvelle langue que tu parles.", author: "Proverbe tchèque"),
+            LangQuote(text: "La langue n'est pas un don génétique, c'est un don social.", author: "Frank Smith"),
+            LangQuote(text: "Parler une langue, c'est adopter un monde, une culture.", author: "Frantz Fanon"),
+            LangQuote(text: "La connaissance des langues est la porte de la sagesse.", author: "Roger Bacon"),
+            LangQuote(text: "Celui qui ne connaît pas les langues étrangères ne sait rien de sa propre langue.", author: "Goethe"),
+        ],
+        "ES": [
+            LangQuote(text: "Si hablas con un hombre en un idioma que comprende, eso llega a su mente. Si le hablas en su idioma, eso llega a su corazón.", author: "Nelson Mandela"),
+            LangQuote(text: "Un idioma te sitúa en un corredor para toda la vida. Dos idiomas abren cada puerta en el camino.", author: "Frank Smith"),
+            LangQuote(text: "Aprender un idioma es tener una ventana más desde la que mirar el mundo.", author: "Proverbio chino"),
+            LangQuote(text: "El idioma es el mapa de carreteras de una cultura.", author: "Rita Mae Brown"),
+            LangQuote(text: "Los límites de mi lenguaje son los límites de mi mundo.", author: "Ludwig Wittgenstein"),
+            LangQuote(text: "Aprende un nuevo idioma y adquiere un nuevo alma.", author: "Proverbio checo"),
+            LangQuote(text: "Un idioma diferente es una visión diferente de la vida.", author: "Federico Fellini"),
+            LangQuote(text: "Vives una nueva vida por cada nuevo idioma que hablas.", author: "Proverbio checo"),
+            LangQuote(text: "El lenguaje no es un don genético, es un don social.", author: "Frank Smith"),
+            LangQuote(text: "Hablar un idioma es adoptar un mundo, una cultura.", author: "Frantz Fanon"),
+            LangQuote(text: "El conocimiento de los idiomas es la puerta de la sabiduría.", author: "Roger Bacon"),
+            LangQuote(text: "Quien no conoce lenguas extranjeras nada sabe de la suya propia.", author: "Goethe"),
+        ],
+        "PT": [
+            LangQuote(text: "Se você fala com um homem numa língua que ele compreende, isso vai para a cabeça dele. Se você fala com ele na língua dele, isso vai para o coração dele.", author: "Nelson Mandela"),
+            LangQuote(text: "Uma língua coloca-te num corredor para a vida. Duas línguas abrem cada porta ao longo do caminho.", author: "Frank Smith"),
+            LangQuote(text: "Aprender uma língua é ter mais uma janela de onde olhar para o mundo.", author: "Provérbio chinês"),
+            LangQuote(text: "A língua é o mapa rodoviário de uma cultura.", author: "Rita Mae Brown"),
+            LangQuote(text: "Os limites da minha linguagem significam os limites do meu mundo.", author: "Ludwig Wittgenstein"),
+            LangQuote(text: "Aprende uma nova língua e ganhas uma nova alma.", author: "Provérbio checo"),
+            LangQuote(text: "Uma língua diferente é uma visão diferente da vida.", author: "Federico Fellini"),
+            LangQuote(text: "Vives uma nova vida por cada nova língua que falas.", author: "Provérbio checo"),
+            LangQuote(text: "A língua não é um dom genético, é um dom social.", author: "Frank Smith"),
+            LangQuote(text: "Falar uma língua é adotar um mundo, uma cultura.", author: "Frantz Fanon"),
+            LangQuote(text: "O conhecimento das línguas é a porta da sabedoria.", author: "Roger Bacon"),
+            LangQuote(text: "Quem não conhece línguas estrangeiras nada sabe da sua própria.", author: "Goethe"),
+        ],
+        "IT": [
+            LangQuote(text: "Se parli a un uomo in una lingua che capisce, vai alla sua testa. Se gli parli nella sua lingua, vai al suo cuore.", author: "Nelson Mandela"),
+            LangQuote(text: "Una lingua ti colloca in un corridoio per tutta la vita. Due lingue aprono ogni porta lungo la strada.", author: "Frank Smith"),
+            LangQuote(text: "Imparare una lingua è avere un'altra finestra da cui guardare il mondo.", author: "Proverbio cinese"),
+            LangQuote(text: "La lingua è la mappa stradale di una cultura.", author: "Rita Mae Brown"),
+            LangQuote(text: "I limiti del mio linguaggio significano i limiti del mio mondo.", author: "Ludwig Wittgenstein"),
+            LangQuote(text: "Impara una nuova lingua e acquisisci una nuova anima.", author: "Proverbio ceco"),
+            LangQuote(text: "Una lingua diversa è una visione diversa della vita.", author: "Federico Fellini"),
+            LangQuote(text: "Vivi una nuova vita per ogni nuova lingua che parli.", author: "Proverbio ceco"),
+            LangQuote(text: "La lingua non è un dono genetico, è un dono sociale.", author: "Frank Smith"),
+            LangQuote(text: "Parlare una lingua significa adottare un mondo, una cultura.", author: "Frantz Fanon"),
+            LangQuote(text: "La conoscenza delle lingue è la porta della saggezza.", author: "Roger Bacon"),
+            LangQuote(text: "Chi non conosce le lingue straniere non sa nulla della propria.", author: "Goethe"),
+        ],
+        "RO": [
+            LangQuote(text: "Dacă vorbești cu un om într-o limbă pe care o înțelege, ajungi la mintea lui. Dacă îi vorbești în limba lui, ajungi la inima lui.", author: "Nelson Mandela"),
+            LangQuote(text: "O limbă te plasează într-un culoar pentru toată viața. Două limbi îți deschid fiecare ușă de-a lungul drumului.", author: "Frank Smith"),
+            LangQuote(text: "A învăța o limbă înseamnă a avea încă o fereastră prin care să privești lumea.", author: "Proverb chinezesc"),
+            LangQuote(text: "Limba este harta rutieră a unei culturi.", author: "Rita Mae Brown"),
+            LangQuote(text: "Limitele limbajului meu înseamnă limitele lumii mele.", author: "Ludwig Wittgenstein"),
+            LangQuote(text: "Învață o nouă limbă și dobândești un nou suflet.", author: "Proverb ceh"),
+            LangQuote(text: "O altă limbă este o altă viziune a vieții.", author: "Federico Fellini"),
+            LangQuote(text: "Trăiești o viață nouă pentru fiecare nouă limbă pe care o vorbești.", author: "Proverb ceh"),
+            LangQuote(text: "Limba nu este un dar genetic, este un dar social.", author: "Frank Smith"),
+            LangQuote(text: "A vorbi o limbă înseamnă a adopta o lume, o cultură.", author: "Frantz Fanon"),
+            LangQuote(text: "Cunoașterea limbilor este poarta înțelepciunii.", author: "Roger Bacon"),
+            LangQuote(text: "Cine nu cunoaște limbi străine nu știe nimic despre propria sa limbă.", author: "Goethe"),
+        ],
+        "LA": [
+            LangQuote(text: "Si homini loqueris lingua quam intellegit, in mentem ei venit. Si ei loqueris lingua eius, in cor eius venit.", author: "Nelson Mandela"),
+            LangQuote(text: "Una lingua te in itinere ponit per vitam. Duae linguae omnem portam patefaciunt.", author: "Frank Smith"),
+            LangQuote(text: "Linguam discere est fenestram novam ad mundum habere.", author: "Proverbium Sinense"),
+            LangQuote(text: "Lingua est tabula culturae.", author: "Rita Mae Brown"),
+            LangQuote(text: "Fines linguae meae fines mundi mei sunt.", author: "Ludwig Wittgenstein"),
+            LangQuote(text: "Disce linguam novam et animam novam accipies.", author: "Proverbium Bohemicum"),
+            LangQuote(text: "Alia lingua alia vita est.", author: "Federico Fellini"),
+            LangQuote(text: "Nova vita in quaque lingua nova vivitur.", author: "Proverbium Bohemicum"),
+            LangQuote(text: "Lingua non donum naturale est, sed donum sociale.", author: "Frank Smith"),
+            LangQuote(text: "Linguam loqui mundum et culturam suscipere est.", author: "Frantz Fanon"),
+            LangQuote(text: "Cognitio linguarum ianua est sapientiae.", author: "Roger Bacon"),
+            LangQuote(text: "Qui linguas externas ignorat, suam ipse ignorat.", author: "Goethe"),
+        ],
+    ]
+
+    static func random(for langCode: String) -> LangQuote {
+        let pool = quotes[langCode] ?? quotes["EN"] ?? []
+        return pool.randomElement() ?? LangQuote(text: "Every language is a world.", author: "")
+    }
+}
+
+// MARK: - Wave shape for water surface
+private struct WaveShape: Shape {
+    var offset: CGFloat
+
+    var animatableData: CGFloat {
+        get { offset }
+        set { offset = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let amplitude: CGFloat = 7
+        let wavelength = rect.width / 1.5
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY + amplitude))
+        var x: CGFloat = 0
+        while x <= rect.width {
+            let y = amplitude * sin((x / wavelength) * .pi * 2 + offset)
+            path.addLine(to: CGPoint(x: x, y: rect.minY + y))
+            x += 2
+        }
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Full-screen loading overlay. Water drains from full to empty in exactly 8 seconds,
+/// then calls onDismiss unconditionally — backend state is irrelevant to the timer.
+struct WaterDrainView: View {
+    let quote: LangQuote
+    var onDismiss: () -> Void
+
+    @State private var fillLevel: CGFloat = 1.0
+    @State private var quoteOpacity: Double = 0.0
+    @State private var waveOffset: CGFloat = 0.0
+
+    private let drainDuration: Double = 8.0
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.15, green: 0.22, blue: 0.35),
+                        Color(red: 0.25, green: 0.35, blue: 0.45),
+                        Color(red: 0.45, green: 0.38, blue: 0.35),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+
+                RadialGradient(
+                    colors: [.clear, .black.opacity(0.4)],
+                    center: .center,
+                    startRadius: 100,
+                    endRadius: 400
+                )
+                .ignoresSafeArea()
+
+                VStack(spacing: 24) {
+                    Text("\u{275D}")
+                        .font(.system(size: 48))
+                        .foregroundColor(.white.opacity(0.3))
+                    Text(quote.text)
+                        .font(.system(size: 22, weight: .light, design: .serif))
+                        .foregroundColor(.white.opacity(0.9))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 36)
+                        .lineSpacing(6)
+                    if !quote.author.isEmpty {
+                        Text("— \(quote.author)")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(Color(red: 1.0, green: 0.75, blue: 0.3))
+                            .padding(.top, 8)
+                    }
+                }
+                .opacity(quoteOpacity)
+                .frame(width: geo.size.width)
+                .position(x: geo.size.width / 2, y: geo.size.height * 0.42)
+
+                let waterHeight = max(0, geo.size.height * fillLevel)
+                WaveShape(offset: waveOffset)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.1, green: 0.45, blue: 0.72).opacity(0.88),
+                                Color(red: 0.05, green: 0.28, blue: 0.55).opacity(0.95),
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .frame(height: waterHeight + 14)
+                    .animation(.linear(duration: 2).repeatForever(autoreverses: false), value: waveOffset)
+            }
+        }
+        .ignoresSafeArea()
+        .onAppear {
+            withAnimation(.easeIn(duration: 1.5)) { quoteOpacity = 1.0 }
+            waveOffset = .pi * 2
+            withAnimation(.linear(duration: drainDuration)) { fillLevel = 0.0 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + drainDuration) { onDismiss() }
+        }
     }
 }
