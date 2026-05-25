@@ -289,6 +289,10 @@ select.inp{appearance:none;}
   </div>
 
   <!-- Bottom controls -->
+  <!-- Persistent translation bar — always visible when quote active -->
+  <div id="translationBar" class="hidden" style="padding:8px 20px;background:rgba(8,10,20,0.85);border-top:1px solid rgba(61,142,240,0.2);backdrop-filter:blur(10px);">
+    <div id="translationBarText" style="font-size:13px;color:var(--blue-light);font-style:italic;line-height:1.5;text-align:center;opacity:0.85;"></div>
+  </div>
   <div class="bot" id="bot">
     <div id="idleMsg" style="color:var(--muted);font-size:11px;letter-spacing:1px;font-family:'SF Mono',monospace">choose a quote above to start</div>
     <div id="playView" class="spk-wrap hidden"><div class="spk-icon">♪</div><div class="plbl" style="color:rgba(255,149,0,0.7)">LISTENING</div></div>
@@ -403,12 +407,19 @@ function showLogoReveal(){
   doors.className='door-wrap open';
   setTimeout(()=>logo.classList.add('show'),300);
   setTimeout(()=>{doors.className='door-wrap closed';setTimeout(()=>spawnPetals(),200);},1800);
-  setTimeout(()=>{doors.className='door-wrap open';},3200);
+  setTimeout(()=>{
+    doors.className='door-wrap open';
+    // Swap to Mandela quote card after doors start opening
+    setTimeout(()=>{
+      document.getElementById('logoCenter').classList.add('hidden');
+      document.getElementById('mandalaCard').classList.remove('hidden');
+      document.getElementById('mandalaCard').classList.add('show');
+    }, 600);
+  },3200);
   setTimeout(()=>{
     show('practice');
-    // Small delay ensures practice screen is fully rendered before sheet opens
     setTimeout(()=>openSheet(), 300);
-  },5100);
+  },5800);
 }
 
 function spawnPetals(){
@@ -509,15 +520,20 @@ function startQuoteLevel(){
   document.getElementById('authorTag').textContent='— '+currentQuote.author;
   document.getElementById('lvlN').textContent=currentLevel;
   
-  // Show full quote translation (native language) below chunk
+  // Show full quote translation in persistent bar above controls
   const finalChunk=currentQuote.chunks[currentQuote.chunks.length-1];
   const translation=finalChunk?.translation||currentQuote.chunks[0]?.translation||'';
+  const transBar=document.getElementById('translationBar');
+  const transBarText=document.getElementById('translationBarText');
   const transEl=document.getElementById('quoteTranslation');
-  if(translation && lang !== (localStorage.getItem('mimio_native')||'EN')){
-    transEl.textContent=translation;
-    transEl.classList.remove('hidden');
+  if(translation){
+    transBarText.textContent=translation;
+    transBar.classList.remove('hidden');
+    // Also show below quote card
+    if(transEl){transEl.textContent=translation;transEl.classList.remove('hidden');}
   } else {
-    transEl.classList.add('hidden');
+    transBar.classList.add('hidden');
+    if(transEl)transEl.classList.add('hidden');
   }
 
   // Level dots
