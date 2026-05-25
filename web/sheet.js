@@ -38,7 +38,9 @@ async function loadQuotes() {
       qs.forEach(q => {
         const author = (q.author || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         const preview = (q.preview || '').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        html += `<div class="qpick" onclick="selectQuote(${q.id})">
+        const done = JSON.parse(localStorage.getItem('mimio_done') || '[]');
+        const check = done.includes(q.id) ? '<span style="color:var(--green);float:right;font-size:16px">✓</span>' : '';
+        html += `<div class="qpick" onclick="selectQuote(${q.id})">${check}
           <div class="qpick-author">${author.toUpperCase()}</div>
           <div class="qpick-text">${preview}</div>
           <div class="qpick-meta">${q.chunk_count} levels · ${tier}</div>

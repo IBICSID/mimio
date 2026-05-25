@@ -36,10 +36,10 @@ function playLevel() {
   const trans = (currentQuote.translations && currentQuote.translations[nativeLang]) || '';
   const transEl = document.getElementById('qTrans');
   const transBar = document.getElementById('transBar');
-  if (trans && lang !== nativeLang) {
-    transEl.textContent = trans;
+  if (trans) {
+    transEl.textContent = "“" + trans + "”";
     transEl.style.display = 'block';
-    document.getElementById('transBarTxt').textContent = trans;
+    document.getElementById("transBarTxt").textContent = "“" + trans + "”";
     transBar.style.display = 'block';
   } else {
     transEl.style.display = 'none';
@@ -155,7 +155,14 @@ async function stopRec() {
   showResult(disp);
 
   const isFinal = currentLevel >= (currentQuote?.chunks?.length || 1);
-  if (isFinal) fetchFeedback(score);
+  if (isFinal) {
+    fetchFeedback(score);
+    const done = JSON.parse(localStorage.getItem('mimio_done') || '[]');
+    if (currentQuote && !done.includes(currentQuote.id)) {
+      done.push(currentQuote.id);
+      localStorage.setItem('mimio_done', JSON.stringify(done));
+    }
+  }
 }
 
 function showResult(disp) {
@@ -202,10 +209,13 @@ function nextLevel() {
   document.getElementById('teachCard').style.display = 'none';
   document.getElementById('teachTxt').textContent = '';
   if (currentLevel >= (currentQuote?.chunks?.length || 1)) {
-    currentQuote = null;
-    showSec('empty');
-    document.getElementById('transBar').style.display = 'none';
-    openSheet();
+    document.getElementById('nextBtn').textContent = 'CHOOSE NEXT QUOTE →';
+    document.getElementById('nextBtn').onclick = () => {
+      currentQuote = null;
+      showSec('empty');
+      document.getElementById('transBar').style.display = 'none';
+      openSheet();
+    };
     return;
   }
   currentLevel++;
