@@ -228,39 +228,44 @@ select.inp{appearance:none;}
   </div>
 
   <div class="practice-area" id="practiceArea">
-    <div class="empty-state" id="emptyState">
-      <div style="font-size:48px">❝</div>
-      <p>CHOOSE A QUOTE</p>
-      <button onclick="openSheet()" style="padding:12px 24px;background:none;border:1.5px solid var(--gold);border-radius:20px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'SF Mono',monospace;margin-top:8px;">TAP TO START →</button>
+
+    <!-- EMPTY STATE -->
+    <div id="emptyState" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muted);">
+      <div style="font-size:48px;opacity:0.4">❝</div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:3px;font-family:SF Mono,monospace">CHOOSE A QUOTE</div>
+      <button onclick="openSheet()" style="padding:12px 24px;background:none;border:1.5px solid var(--gold);border-radius:20px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:SF Mono,monospace;margin-top:8px;">TAP TO START →</button>
     </div>
 
-    <div id="quoteInProgress" class="hidden quote-display">
-      <div class="tier-tag" id="tierTag"></div>
-      <div class="author-tag" id="authorTag"></div>
-      <div class="level-dots" id="levelDots"></div>
+    <!-- QUOTE IN PROGRESS -->
+    <div id="quoteInProgress" style="display:none;flex:1;flex-direction:column;justify-content:center;gap:10px;">
+      <div style="text-align:center;font-size:9px;color:var(--muted);letter-spacing:2px;font-family:SF Mono,monospace" id="tierTag"></div>
+      <div style="text-align:center;font-size:10px;color:var(--gold);letter-spacing:3px;font-family:SF Mono,monospace" id="authorTag"></div>
+      <div class="level-dots" id="levelDots" style="display:flex;gap:8px;justify-content:center;margin-bottom:4px;"></div>
       <div class="quote-card">
         <div class="quote-text" id="quoteText"></div>
-        <div class="quote-translation" id="quoteTranslation" style="display:none"></div>
+        <div id="quoteTranslation" style="display:none;font-size:13px;color:var(--blue-light);font-style:italic;line-height:1.6;margin-top:12px;padding-top:10px;border-top:1px solid rgba(61,142,240,0.2);"></div>
       </div>
-      <button class="listen-again-btn" onclick="replayAudio()">▶ LISTEN AGAIN</button>
+      <button class="listen-again-btn" onclick="replayAudio()" style="align-self:flex-end">▶ LISTEN AGAIN</button>
     </div>
 
-    <div id="resultView" class="result-wrap hidden">
-      <button class="listen-again-btn" onclick="replayAudio()" style="margin-bottom:12px">▶ LISTEN AGAIN</button>
-      <div class="score-big">
-        <div class="score-pct" id="scorePct" style="color:var(--orange)">—</div>
-        <div class="score-sub">HARMONY SCORE</div>
+    <!-- RESULT VIEW -->
+    <div id="resultView" style="display:none;flex:1;flex-direction:column;overflow-y:auto;padding-bottom:20px;">
+      <button class="listen-again-btn" onclick="replayAudio()" style="align-self:flex-end;margin-bottom:16px">▶ LISTEN AGAIN</button>
+      <div style="text-align:center;margin:16px 0;">
+        <div class="score-pct" id="scorePct" style="font-size:64px;font-weight:900;font-family:SF Mono,monospace;color:var(--orange)">—</div>
+        <div style="font-size:10px;color:var(--muted);letter-spacing:3px;font-family:SF Mono,monospace;margin-top:4px">HARMONY SCORE</div>
       </div>
-      <div class="teach-card" id="teachCard" style="display:none">
-        <div class="teach-lbl">TEACHER</div>
-        <div class="teach-txt" id="teachTxt"></div>
+      <div id="teachCard" style="display:none;background:rgba(13,20,33,0.8);border:1px solid rgba(201,164,76,0.25);border-radius:10px;padding:14px;margin:12px 0;">
+        <div style="font-size:9px;font-weight:700;color:var(--gold);letter-spacing:2px;font-family:SF Mono,monospace;margin-bottom:8px;">TEACHER</div>
+        <div class="teach-txt" id="teachTxt" style="font-size:14px;line-height:1.6;color:rgba(255,255,255,0.9);"></div>
       </div>
-      <div class="result-btns">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px;">
         <button class="next-btn" id="nextBtn" style="display:none" onclick="nextLevel()">NEXT LEVEL →</button>
         <button class="try-btn" onclick="tryAgain()">↺ TRY AGAIN</button>
         <button class="skip-btn" onclick="nextLevel()">skip →</button>
       </div>
     </div>
+
   </div>
 
   <!-- Translation bar above controls -->
@@ -403,16 +408,23 @@ function showLogoReveal(){
     setTimeout(()=>card2.classList.add('show'),50);
   },2400);
 
-  // Step 3: After 3.5s doors open slowly
+  // Step 3: After 4s doors open slowly (longer hold on Mandela quote)
   setTimeout(()=>{
     doors.className='door-wrap open';
-  },3500);
+  },4000);
 
-  // Step 4: After doors fully open, go to practice
+  // Step 4: Fade out logoReveal, then show practice
   setTimeout(()=>{
-    show('practice');
-    setTimeout(()=>openSheet(),400);
-  },5500);
+    const lr=document.getElementById('logoReveal');
+    lr.style.transition='opacity 0.5s';
+    lr.style.opacity='0';
+    setTimeout(()=>{
+      show('practice');
+      lr.style.opacity='';
+      lr.style.transition='';
+      setTimeout(()=>openSheet(),400);
+    },500);
+  },6200);
 }
 
 function spawnPetals(){
@@ -434,9 +446,9 @@ function onLang(){
   lang=document.getElementById('langSel').value;
   currentQuote=null;currentLevel=1;
   setPhase('idle');
-  document.getElementById('quoteInProgress').classList.add('hidden');
-  document.getElementById('emptyState').classList.remove('hidden');
-  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('quoteInProgress').style.display='none';
+  document.getElementById('resultView').style.display='none';
+  document.getElementById('emptyState').style.display='flex';
   document.getElementById('transBar').classList.remove('show');
   openSheet();
 }
@@ -498,10 +510,10 @@ function startLevel(){
   const chunk=currentQuote.chunks[currentLevel-1];
   if(!chunk)return;
 
-  // Reset UI
-  document.getElementById('emptyState').classList.add('hidden');
-  document.getElementById('resultView').classList.add('hidden');
-  document.getElementById('quoteInProgress').classList.remove('hidden');
+  // Reset UI — show only quoteInProgress
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('resultView').style.display='none';
+  document.getElementById('quoteInProgress').style.display='flex';
   document.getElementById('bot').style.display='flex';
 
   // Header
@@ -635,8 +647,9 @@ async function stopRec(){
 }
 
 function showResult(disp){
-  document.getElementById('quoteInProgress').classList.add('hidden');
-  document.getElementById('resultView').classList.remove('hidden');
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('quoteInProgress').style.display='none';
+  document.getElementById('resultView').style.display='flex';
   document.getElementById('bot').style.display='none';
 
   const color=disp>=75?'var(--green)':disp>=50?'var(--orange)':'var(--red)';
@@ -676,7 +689,7 @@ async function fetchFeedback(score){
 function tryAgain(){
   document.getElementById('teachCard').style.display='none';
   document.getElementById('teachTxt').textContent='';
-  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('resultView').style.display='none';
   document.getElementById('bot').style.display='flex';
   startLevel();
 }
@@ -686,16 +699,16 @@ function nextLevel(){
   document.getElementById('teachCard').style.display='none';
   document.getElementById('teachTxt').textContent='';
   if(currentLevel>=currentQuote?.chunks?.length){
-    document.getElementById('resultView').classList.add('hidden');
+    document.getElementById('resultView').style.display='none';
     document.getElementById('bot').style.display='flex';
-    document.getElementById('quoteInProgress').classList.add('hidden');
-    document.getElementById('emptyState').classList.remove('hidden');
+    document.getElementById('quoteInProgress').style.display='none';
+    document.getElementById('emptyState').style.display='flex';
     document.getElementById('transBar').classList.remove('show');
     openSheet();
     return;
   }
   currentLevel++;
-  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('resultView').style.display='none';
   document.getElementById('bot').style.display='flex';
   startLevel();
 }
