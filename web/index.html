@@ -215,7 +215,11 @@ select.inp{appearance:none;}
 
 <!-- LOGO REVEAL -->
 <div id="logoReveal" class="screen hidden">
-  <div class="logo-center" id="logoCenter"><h1>MIMIO</h1><p>hear yourself, clearer</p></div>
+  <div class="logo-center" id="logoCenter">
+    <div style="font-size:15px;color:rgba(201,164,76,0.6);letter-spacing:3px;font-family:Georgia,serif;margin-bottom:20px">"</div>
+    <div style="font-size:20px;font-weight:300;color:rgba(255,255,255,0.92);line-height:1.7;font-style:italic;max-width:320px;margin:0 auto;text-align:center">If you talk to a man in a language he understands, that goes to his head. If you talk to him in his own language, that goes to his heart.</div>
+    <div style="font-size:13px;color:var(--gold);letter-spacing:2px;margin-top:16px;font-family:Georgia,serif">— Nelson Mandela</div>
+</div>
   <div class="door-wrap open" id="doorWrap">
     <div class="door-l"></div>
     <div class="door-r"></div>
@@ -396,7 +400,11 @@ function showLogoReveal(){
   setTimeout(()=>logo.classList.add('show'),300);
   setTimeout(()=>{doors.className='door-wrap closed';setTimeout(()=>spawnPetals(),200);},1800);
   setTimeout(()=>{doors.className='door-wrap open';},3200);
-  setTimeout(()=>{show('practice');openSheet();},5100);
+  setTimeout(()=>{
+    show('practice');
+    // Small delay ensures practice screen is fully rendered before sheet opens
+    setTimeout(()=>openSheet(), 300);
+  },5100);
 }
 
 function spawnPetals(){
@@ -438,7 +446,7 @@ async function loadSheetQuotes(){
   const body=document.getElementById('sheetBody');
   body.innerHTML='<div style="padding:20px;color:var(--muted);text-align:center;font-family:SF Mono,monospace;font-size:11px">Loading quotes...</div>';
   try{
-    const res=await fetch(`${API}/quotes/list?language=${lang}`,{headers:{'Authorization':`Bearer ${token}`}});
+    const res=await fetch(`${API}/quotes/list?language=${lang}&include_audio=1`,{headers:{'Authorization':`Bearer ${token}`}});
     const data=await res.json();
     if(!data.quotes?.length){
       body.innerHTML='<div style="padding:20px;color:var(--muted);text-align:center;font-family:SF Mono,monospace;font-size:11px">No quotes yet for this language</div>';
@@ -474,6 +482,9 @@ function selectQuote(id){
   const q=window.allQuotes?.find(x=>x.id===id);
   if(!q)return;
   currentQuote=q;currentLevel=1;attempts=0;
+  // Clear stale teacher feedback
+  document.getElementById('teachTxt').textContent='';
+  document.getElementById('teachCard').classList.add('hidden');
   closeSheet();
   startQuoteLevel();
 }
@@ -523,25 +534,39 @@ function renderQuoteText(text, level){
 }
 
 function playAudioToEnd(){
-  if(!currentQuote?.audio_url){setPhase('ready');return;}
+  // Use per-level audio URL if available, fall back to timestamp slicing
+  const levelKey = `audio_url_l${currentLevel}`;
+  const levelUrl = currentQuote?.[levelKey] || currentQuote?.audio_url;
+  if(!levelUrl){setPhase('ready');return;}
   setPhase('playing');
-  const url=currentQuote.audio_url.startsWith('http')?currentQuote.audio_url:`${API}${currentQuote.audio_url}`;
+  const url=levelUrl.startsWith('http')?levelUrl:`${API}${levelUrl}`;
   audioEl=new Audio(url);audioEl.playbackRate=speed;
-  const chunk=currentQuote.chunks[currentLevel-1];
-  const endMs=chunk?.end_time_ms||0;
-  const endSec=endMs/1000;
-  audioEl.ontimeupdate=()=>{if(endSec>0&&audioEl.currentTime>=endSec){audioEl.pause();setPhase('ready');}};
+  // If using per-level audio, play to end. If fallback, use timestamp.
+  const usingPerLevel = !!currentQuote?.[levelKey];
+  if(!usingPerLevel){
+    const chunk=currentQuote.chunks[currentLevel-1];
+    const endMs=chunk?.end_time_ms||0;
+    const endSec=endMs/1000;
+    audioEl.ontimeupdate=()=>{if(endSec>0&&audioEl.currentTime>=endSec){audioEl.pause();setPhase('ready');}};
+  }
   audioEl.onended=()=>setPhase('ready');
   audioEl.play().catch(()=>setPhase('ready'));
 }
 
 function replayAudio(){
-  if(!audioEl&&currentQuote?.audio_url){playAudioToEnd();return;}
+  const levelKey=`audio_url_l${currentLevel}`;
+  const levelUrl=currentQuote?.[levelKey]||currentQuote?.audio_url;
+  if(!audioEl&&levelUrl){playAudioToEnd();return;}
   if(!audioEl)return;
-  const chunk=currentQuote?.chunks[currentLevel-1];
-  const endMs=chunk?.end_time_ms||0;
+  const usingPerLevel=!!currentQuote?.[levelKey];
   audioEl.currentTime=0;audioEl.playbackRate=speed;
-  audioEl.ontimeupdate=()=>{if(endMs>0&&audioEl.currentTime>=endMs/1000)audioEl.pause();};
+  if(!usingPerLevel){
+    const chunk=currentQuote?.chunks[currentLevel-1];
+    const endMs=chunk?.end_time_ms||0;
+    audioEl.ontimeupdate=()=>{if(endMs>0&&audioEl.currentTime>=endMs/1000)audioEl.pause();};
+  } else {
+    audioEl.ontimeupdate=null;
+  }
   audioEl.play().catch(()=>{});
 }
 
