@@ -371,6 +371,11 @@ async function doAuth(){
     if(data.token){
       token=data.token;localStorage.setItem('mimio_token',token);
       if(data.native_language)localStorage.setItem('mimio_native',data.native_language);
+      // Fetch full user profile to get native language
+      fetch(`${API}/me`,{headers:{'Authorization':`Bearer ${token}`}})
+        .then(r=>r.json())
+        .then(u=>{if(u.native_language)localStorage.setItem('mimio_native',u.native_language);})
+        .catch(()=>{});
       showLogoReveal();
     }else{err.textContent=data.error||'Authentication failed';}
   }catch(e){err.textContent='Connection error';}
@@ -413,17 +418,23 @@ function showLogoReveal(){
     doors.className='door-wrap open';
   },5000);
 
-  // Step 4: Slow fade out, then practice
+  // Step 4: Show practice UNDER logoReveal, open sheet, then fade logoReveal away
   setTimeout(()=>{
-    const lr=document.getElementById('logoReveal');
-    lr.style.transition='opacity 1.2s';
-    lr.style.opacity='0';
+    // Show practice screen but keep logoReveal on top
+    document.getElementById('practice').classList.remove('hidden');
+    // Open sheet (it appears over logoReveal)
     setTimeout(()=>{
-      show('practice');
-      lr.style.opacity='';
-      lr.style.transition='';
-      setTimeout(()=>openSheet(),600);
-    },1200);
+      openSheet();
+      // Now fade out the logoReveal
+      const lr=document.getElementById('logoReveal');
+      lr.style.transition='opacity 1s';
+      lr.style.opacity='0';
+      setTimeout(()=>{
+        lr.classList.add('hidden');
+        lr.style.opacity='';
+        lr.style.transition='';
+      },1000);
+    },400);
   },7200);
 }
 
@@ -539,11 +550,18 @@ function startLevel(){
   const transEl=document.getElementById('quoteTranslation');
   const transBar=document.getElementById('transBar');
   const transBarText=document.getElementById('transBarText');
-  if(translation){
+  // Show translation for non-EN quotes (user sees their native language)
+  const nativeLang=localStorage.getItem('mimio_native')||'EN';
+  const showTrans=translation && lang!==nativeLang;
+  if(showTrans){
     transEl.textContent=translation;
     transEl.style.display='block';
     transBarText.textContent=translation;
     transBar.classList.add('show');
+  }else if(lang!=='EN'&&!translation){
+    // Non-EN but no translation yet — show placeholder
+    transEl.style.display='none';
+    transBar.classList.remove('show');
   }else{
     transEl.style.display='none';
     transBar.classList.remove('show');
