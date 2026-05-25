@@ -550,18 +550,18 @@ function startLevel(){
   const transEl=document.getElementById('quoteTranslation');
   const transBar=document.getElementById('transBar');
   const transBarText=document.getElementById('transBarText');
-  // Show translation for non-EN quotes (user sees their native language)
+  // Show translation in user's native language
   const nativeLang=localStorage.getItem('mimio_native')||'EN';
-  const showTrans=translation && lang!==nativeLang;
-  if(showTrans){
-    transEl.textContent=translation;
+  // Use translations map if available, fall back to chunk translation
+  const translationsMap=currentQuote.translations||{};
+  const nativeTranslation=translationsMap[nativeLang]||translation||'';
+  // Show if: practicing a language that isn't their native, OR native!=EN and quote is EN
+  const shouldShow=nativeTranslation && lang!==nativeLang;
+  if(shouldShow){
+    transEl.textContent=nativeTranslation;
     transEl.style.display='block';
-    transBarText.textContent=translation;
+    transBarText.textContent=nativeTranslation;
     transBar.classList.add('show');
-  }else if(lang!=='EN'&&!translation){
-    // Non-EN but no translation yet — show placeholder
-    transEl.style.display='none';
-    transBar.classList.remove('show');
   }else{
     transEl.style.display='none';
     transBar.classList.remove('show');
