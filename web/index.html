@@ -5,178 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0A0F1E">
 <title>MIMIO — hear yourself, clearer</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-:root{
-  --navy:#0A0F1E;--surface:#0d1421;--border:#1a2535;
-  --gold:#C9A44C;--gold-light:#E8C87A;--stone:#C4A882;
-  --orange:#FF9500;--blue:#3D8EF0;--blue-light:#7EB8F7;
-  --green:#34C759;--red:#ef4444;--muted:#475569;
-}
-html,body{height:100%;background:var(--navy);color:white;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;overflow:hidden;}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;}
-.screen.hidden{display:none;}
-.mountain-bg{position:absolute;inset:0;background-image:url('https://dev.cubecast.app/mountain_door.jpg');background-size:cover;background-position:center;filter:brightness(0.3) blur(2px);transform:scale(1.05);}
-
-/* AUTH */
-#auth{justify-content:center;padding:40px 28px;overflow-y:auto;}
-.auth-grad{position:absolute;inset:0;background:linear-gradient(180deg,#050818 0%,#0A1628 60%,#050818 100%);}
-.auth-content{position:relative;z-index:2;width:100%;max-width:420px;margin:auto;}
-.auth-logo{text-align:center;margin-bottom:36px;}
-.auth-logo .mime{font-size:52px;display:block;margin-bottom:10px;}
-.auth-logo h1{font-size:38px;font-weight:900;color:var(--gold);letter-spacing:8px;text-shadow:0 0 40px rgba(201,164,76,0.5);}
-.auth-logo p{font-size:11px;color:var(--stone);letter-spacing:3px;margin-top:6px;opacity:0.8;}
-.auth-card{background:rgba(13,20,33,0.9);border:1px solid rgba(201,164,76,0.25);border-radius:20px;padding:28px;backdrop-filter:blur(20px);}
-.auth-tabs{display:flex;margin-bottom:22px;border-bottom:1px solid rgba(201,164,76,0.15);}
-.auth-tab{flex:1;padding:11px;text-align:center;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;font-family:'SF Mono',monospace;}
-.auth-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
-.inp{width:100%;padding:14px 16px;background:rgba(255,255,255,0.07);border:1px solid rgba(201,164,76,0.2);border-radius:12px;color:white;font-size:15px;outline:none;transition:border-color 0.2s;margin-bottom:12px;}
-.inp:focus{border-color:var(--gold);}
-.inp::placeholder{color:rgba(255,255,255,0.3);}
-select.inp{appearance:none;}
-.submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--gold),#A8833A);border:none;border-radius:12px;color:var(--navy);font-size:15px;font-weight:800;cursor:pointer;letter-spacing:1px;margin-top:4px;font-family:'SF Mono',monospace;}
-.auth-err{color:var(--red);font-size:13px;text-align:center;min-height:18px;margin-bottom:8px;}
-
-/* LOGO REVEAL */
-#logoReveal{background:linear-gradient(180deg,#030510 0%,#080F20 50%,#030510 100%);justify-content:center;align-items:center;}
-.reveal-card{position:relative;z-index:5;text-align:center;padding:0 36px;opacity:0;transition:opacity 1s;}
-.reveal-card.show{opacity:1;}
-#card1 h1{font-size:68px;font-weight:900;color:white;letter-spacing:14px;text-shadow:0 0 80px rgba(201,164,76,0.7);}
-#card1 p{font-size:13px;color:var(--stone);letter-spacing:4px;margin-top:10px;opacity:0.8;}
-#card2{display:none;}
-#card2.show{display:block;opacity:1;}
-.mandela-quote{font-size:19px;font-weight:300;color:rgba(255,255,255,0.92);line-height:1.8;font-style:italic;max-width:320px;margin:0 auto;text-align:center;}
-.mandela-attr{font-size:13px;color:var(--gold);letter-spacing:2px;margin-top:20px;font-family:Georgia,serif;}
-
-.door-wrap{position:absolute;inset:0;display:flex;overflow:hidden;z-index:10;}
-.door-l,.door-r{width:50%;height:100%;background-size:cover;}
-.door-l{background-image:url('https://dev.cubecast.app/door_left.jpg');background-position:right center;}
-.door-r{background-image:url('https://dev.cubecast.app/door_right.jpg');background-position:left center;}
-.door-wrap.closed .door-l{transform:translateX(0);transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);}
-.door-wrap.closed .door-r{transform:translateX(0);transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);}
-.door-wrap.open .door-l{transform:translateX(-100%);transition:transform 1.8s cubic-bezier(0.4,0,0.2,1);}
-.door-wrap.open .door-r{transform:translateX(100%);transition:transform 1.8s cubic-bezier(0.4,0,0.2,1);}
-.petals-wrap{position:absolute;inset:0;pointer-events:none;z-index:15;overflow:hidden;}
-.petal{position:absolute;top:-20px;animation:fall linear forwards;}
-@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0;}}
-
-/* PRACTICE */
-.header{display:flex;align-items:center;padding:13px 16px;background:rgba(13,20,33,0.92);border-bottom:1.5px solid;border-image:linear-gradient(90deg,var(--blue),var(--gold)) 1;gap:8px;flex-shrink:0;backdrop-filter:blur(10px);position:relative;z-index:2;}
-.hbrand{flex:1;}
-.hbrand h1{font-size:18px;font-weight:900;color:var(--gold);letter-spacing:4px;}
-.hbrand p{font-size:9px;color:var(--blue-light);letter-spacing:1px;}
-.lang-sel{padding:6px 10px;background:rgba(13,20,33,0.8);border:1px solid rgba(201,164,76,0.4);border-radius:10px;color:var(--gold);font-size:11px;font-weight:700;cursor:pointer;font-family:'SF Mono',monospace;}
-.lvl-badge{background:linear-gradient(180deg,var(--blue),#2D6FD4);border-radius:8px;padding:4px 9px;text-align:center;box-shadow:0 0 8px rgba(61,142,240,0.5);}
-.lvl-badge .ll{font-size:7px;font-weight:700;letter-spacing:1px;}
-.lvl-badge .ln{font-size:13px;font-weight:700;font-family:'SF Mono',monospace;}
-.quotes-btn{padding:6px 10px;background:rgba(13,20,33,0.8);border:1px solid var(--gold);border-radius:14px;color:white;font-size:10px;cursor:pointer;font-family:'SF Mono',monospace;flex-shrink:0;}
-.logout-btn{background:none;border:none;color:var(--muted);font-size:9px;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;flex-shrink:0;}
-
-.practice-area{flex:1;overflow-y:auto;padding:20px;position:relative;z-index:1;display:flex;flex-direction:column;}
-.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muted);}
-.empty-state p{font-size:11px;font-weight:700;letter-spacing:3px;font-family:'SF Mono',monospace;}
-
-.quote-display{flex:1;display:flex;flex-direction:column;justify-content:center;}
-.author-tag{font-size:10px;color:var(--gold);letter-spacing:3px;font-family:'SF Mono',monospace;margin-bottom:8px;text-align:center;}
-.tier-tag{font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'SF Mono',monospace;margin-bottom:4px;text-align:center;text-transform:uppercase;}
-.level-dots{display:flex;gap:8px;justify-content:center;margin-bottom:14px;}
-.ldot{width:8px;height:8px;border-radius:50%;background:rgba(201,164,76,0.2);transition:all 0.3s;}
-.ldot.active{background:var(--gold);transform:scale(1.3);}
-.ldot.done{background:var(--green);}
-.quote-card{background:linear-gradient(135deg,rgba(26,26,62,0.9),rgba(13,27,42,0.8));border:1.5px solid rgba(201,164,76,0.4);border-radius:16px;padding:24px;position:relative;overflow:hidden;margin-bottom:10px;box-shadow:0 8px 32px rgba(0,0,0,0.5);}
-.quote-text{font-size:22px;font-weight:700;color:white;line-height:1.5;font-family:'SF Mono',monospace;}
-.quote-translation{font-size:13px;color:var(--blue-light);font-style:italic;line-height:1.6;margin-top:12px;padding-top:10px;border-top:1px solid rgba(61,142,240,0.2);}
-.listen-again-btn{display:flex;align-items:center;gap:5px;background:none;border:1.5px solid var(--gold);border-radius:20px;padding:5px 12px;color:var(--gold);font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;align-self:flex-end;margin-top:8px;}
-
-/* Result */
-.result-wrap{padding:20px;overflow-y:auto;flex:1;}
-.score-big{text-align:center;margin:16px 0;}
-.score-pct{font-size:64px;font-weight:900;font-family:'SF Mono',monospace;line-height:1;}
-.score-sub{font-size:10px;color:var(--muted);letter-spacing:3px;font-family:'SF Mono',monospace;margin-top:4px;}
-.teach-card{background:rgba(13,20,33,0.8);border:1px solid rgba(201,164,76,0.25);border-radius:10px;padding:14px;margin:12px 0;}
-.teach-lbl{font-size:9px;font-weight:700;color:var(--gold);letter-spacing:2px;font-family:'SF Mono',monospace;margin-bottom:8px;}
-.teach-txt{font-size:14px;line-height:1.6;color:rgba(255,255,255,0.9);}
-.result-btns{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px;}
-.next-btn{padding:14px 28px;background:var(--green);border:none;border-radius:22px;color:#080d14;font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;box-shadow:0 0 20px rgba(52,199,89,0.3);}
-.try-btn{padding:12px 24px;background:none;border:1.5px solid var(--gold);border-radius:22px;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;}
-.skip-btn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;font-family:'SF Mono',monospace;}
-
-/* Bottom controls */
-.trans-bar{padding:8px 20px;background:rgba(8,10,20,0.9);border-top:1px solid rgba(61,142,240,0.15);backdrop-filter:blur(10px);display:none;}
-.trans-bar.show{display:block;}
-.trans-bar-text{font-size:12px;color:var(--blue-light);font-style:italic;line-height:1.5;text-align:center;}
-.bot{padding:14px 20px 36px;display:flex;flex-direction:column;align-items:center;gap:12px;flex-shrink:0;min-height:150px;position:relative;z-index:2;background:rgba(10,15,30,0.8);backdrop-filter:blur(10px);}
-.circle-btn{width:72px;height:72px;border-radius:50%;border:3px solid var(--orange);background:rgba(255,149,0,0.1);color:var(--orange);font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(255,149,0,0.4);}
-.circle-btn.green{border-color:var(--green);background:rgba(52,199,89,0.1);color:var(--green);box-shadow:0 0 20px rgba(52,199,89,0.5);animation:gp 1.1s ease-in-out infinite;}
-.circle-btn.red{border-color:var(--red);background:rgba(239,68,68,0.1);color:var(--red);width:78px;height:78px;animation:rp 0.72s ease-in-out infinite;}
-@keyframes gp{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
-@keyframes rp{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
-.spk-icon{font-size:40px;animation:sp 1.3s ease-in-out infinite;}
-@keyframes sp{0%,100%{transform:scale(0.88);opacity:0.7;}50%{transform:scale(1.1);opacity:1;}}
-.spd-wrap{width:100%;}
-.spd-lbl{font-size:10px;color:var(--orange);letter-spacing:1px;text-align:center;margin-bottom:4px;font-family:'SF Mono',monospace;}
-.spd-row{display:flex;align-items:center;gap:8px;}
-.spd-row input[type=range]{flex:1;accent-color:var(--orange);}
-.rec-ctrl{display:flex;align-items:flex-end;gap:24px;}
-.smbtn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;}
-.smcircle{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(71,85,105,0.5);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);}
-.smbtn span{font-size:8px;color:var(--muted);letter-spacing:1px;font-family:'SF Mono',monospace;}
-.plbl{font-size:9px;font-weight:700;letter-spacing:3px;font-family:'SF Mono',monospace;}
-
-/* Sheet */
-.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:100;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.3s;}
-.sheet-overlay.open{opacity:1;pointer-events:all;}
-.sheet{width:100%;background:#060810;border-radius:20px 20px 0 0;padding-bottom:40px;transform:translateY(100%);transition:transform 0.3s ease;max-height:85vh;overflow-y:auto;border-top:1px solid rgba(201,164,76,0.3);}
-.sheet-overlay.open .sheet{transform:translateY(0);}
-.sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(201,164,76,0.15);position:sticky;top:0;background:#060810;z-index:2;}
-.sheet-hdr h2{font-size:20px;font-weight:700;letter-spacing:3px;color:white;}
-.sheet-close{background:none;border:none;color:white;font-size:20px;cursor:pointer;}
-.tier-section{padding:16px 20px 0;}
-.tier-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:3px;font-family:'SF Mono',monospace;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
-.tier-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.08);}
-.quote-pick-card{background:linear-gradient(135deg,rgba(20,20,50,0.95),rgba(13,20,33,0.9));border:1px solid rgba(201,164,76,0.25);border-radius:12px;padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color 0.2s;}
-.quote-pick-card:active{border-color:var(--gold);}
-.qpc-author{font-size:10px;color:var(--gold);letter-spacing:2px;font-family:'SF Mono',monospace;margin-bottom:8px;}
-.qpc-text{font-size:15px;color:white;line-height:1.5;}
-.qpc-meta{font-size:10px;color:var(--muted);margin-top:8px;font-family:'SF Mono',monospace;}
-
-/* Water drain */
-.water-overlay{position:fixed;inset:0;z-index:200;overflow:hidden;pointer-events:none;display:none;}
-.water-overlay.show{display:block;pointer-events:all;}
-.water-bg{position:absolute;inset:0;background:linear-gradient(180deg,#1a2a40 0%,#2a4060 40%,#3d5070 100%);}
-.q-box{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:88%;text-align:center;z-index:2;opacity:0;transition:opacity 1.5s;}
-.q-box.show{opacity:1;}
-.qtext{font-size:21px;font-weight:300;color:rgba(255,255,255,0.9);line-height:1.55;margin:14px 0;font-style:italic;}
-.qauthor{font-size:14px;font-weight:500;color:var(--gold-light);}
-.water-body{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,rgba(30,100,180,0.85) 0%,rgba(15,60,130,0.95) 100%);transition:height 8s linear;z-index:3;}
-.wave{position:absolute;top:-12px;left:0;right:0;height:24px;overflow:hidden;}
-.wave svg{animation:wm 2s linear infinite;}
-@keyframes wm{from{transform:translateX(0);}to{transform:translateX(-50%);}}
-</style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- AUTH -->
-<div id="auth" class="screen">
-  <div class="auth-grad"></div>
-  <div class="auth-content">
+<!-- AUTH SCREEN -->
+<div id="sAuth" class="screen">
+  <div class="auth-inner">
     <div class="auth-logo">
-      <span class="mime">🎭</span>
+      <span class="moji">🎭</span>
       <h1>MIMIO</h1>
       <p>hear yourself, clearer</p>
     </div>
     <div class="auth-card">
-      <div class="auth-tabs">
-        <div class="auth-tab active" onclick="setTab('login')">LOGIN</div>
-        <div class="auth-tab" onclick="setTab('register')">REGISTER</div>
+      <div class="tabs">
+        <div class="tab on" onclick="setTab('login')">LOGIN</div>
+        <div class="tab" onclick="setTab('register')">REGISTER</div>
       </div>
-      <input class="inp" type="email" id="email" placeholder="email address">
-      <input class="inp" type="password" id="pw" placeholder="password">
-      <div id="regF" style="display:none">
-        <input class="inp" type="text" id="dname" placeholder="display name">
-        <select class="inp" id="native">
+      <input class="inp" type="email" id="aEmail" placeholder="email address" autocomplete="email">
+      <input class="inp" type="password" id="aPw" placeholder="password" autocomplete="current-password">
+      <div id="aRegF" style="display:none">
+        <input class="inp" type="text" id="aDname" placeholder="display name">
+        <select class="inp" id="aNative">
           <option value="EN">Native: English</option>
           <option value="FR">Native: French</option>
           <option value="ES">Native: Spanish</option>
@@ -187,79 +40,81 @@ select.inp{appearance:none;}
           <option value="JA">Native: Japanese</option>
         </select>
       </div>
-      <div class="auth-err" id="authErr"></div>
-      <button class="submit-btn" id="authBtn" onclick="doAuth()">LOGIN</button>
+      <div class="auth-err" id="aErr"></div>
+      <button class="auth-btn" id="aBtn" onclick="doAuth()">LOGIN</button>
     </div>
   </div>
 </div>
 
-<!-- LOGO REVEAL -->
-<div id="logoReveal" class="screen hidden">
-  <!-- Card 1: shown before doors close -->
-  <div class="reveal-card" id="card1">
+<!-- INTRO SCREEN -->
+<div id="sIntro" class="screen" style="display:none">
+  <div class="rcard" id="card1">
     <h1>MIMIO</h1>
-    <p style="font-size:13px;color:var(--stone);letter-spacing:4px;margin-top:10px;opacity:0.8;">hear yourself, clearer</p>
+    <p>hear yourself, clearer</p>
   </div>
-  <!-- Card 2: shown after doors open — hidden initially -->
-  <div class="reveal-card" id="card2">
-    <div class="mandela-quote">If you talk to a man in a language he understands, that goes to his head. If you talk to him in his own language, that goes to his heart.</div>
-    <div class="mandela-attr">— Nelson Mandela</div>
+  <div class="rcard" id="card2" style="display:none">
+    <div class="iq-text" id="iqText"></div>
+    <div class="iq-attr" id="iqAttr"></div>
   </div>
-  <div class="door-wrap open" id="doorWrap">
-    <div class="door-l"></div>
-    <div class="door-r"></div>
+  <div class="door-wrap" id="doorWrap">
+    <div class="door-l" id="doorL" style="transform:translateX(-100%)"></div>
+    <div class="door-r" id="doorR" style="transform:translateX(100%)"></div>
   </div>
   <div class="petals-wrap" id="petalsWrap"></div>
 </div>
 
-<!-- PRACTICE -->
-<div id="practice" class="screen hidden">
-  <div class="mountain-bg" style="filter:brightness(0.12) blur(4px);transform:scale(1.05)"></div>
-  <div class="header">
-    <div class="hbrand" style="flex:1"><h1>MIMIO</h1><p>hear yourself, clearer</p></div>
-    <select class="lang-sel" id="langSel" onchange="onLang()">
+<!-- PRACTICE SCREEN -->
+<div id="sPractice" class="screen" style="display:none">
+  <div class="mtn-bg"></div>
+
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hbrand"><h1>MIMIO</h1><p>hear yourself, clearer</p></div>
+    <select class="lang-sel" id="langSel" onchange="onLangChange()">
       <option value="EN">EN</option><option value="FR">FR</option>
       <option value="ES">ES</option><option value="PT">PT</option>
-      <option value="IT">IT</option><option value="RO">RO</option><option value="LA">LA</option>
+      <option value="IT">IT</option><option value="RO">RO</option>
+      <option value="LA">LA</option>
     </select>
-    <div class="lvl-badge"><div class="ll">LVL</div><div class="ln" id="lvlN">1</div></div>
-    <button class="quotes-btn" onclick="openSheet()">❝ Quotes</button>
-    <button class="logout-btn" onclick="doLogout()">OUT</button>
+    <div class="lvl-badge"><div class="ll">LVL</div><div class="ln" id="lvlNum">1</div></div>
+    <button class="q-btn" onclick="openSheet()">❝ Quotes</button>
+    <button class="out-btn" onclick="doLogout()">OUT</button>
   </div>
 
-  <div class="practice-area" id="practiceArea">
+  <!-- Main area -->
+  <div class="parea" id="parea">
 
-    <!-- EMPTY STATE -->
-    <div id="emptyState" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muted);">
-      <div style="font-size:48px;opacity:0.4">❝</div>
-      <div style="font-size:11px;font-weight:700;letter-spacing:3px;font-family:SF Mono,monospace">CHOOSE A QUOTE</div>
-      <button onclick="openSheet()" style="padding:12px 24px;background:none;border:1.5px solid var(--gold);border-radius:20px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:SF Mono,monospace;margin-top:8px;">TAP TO START →</button>
+    <!-- A: Empty state -->
+    <div id="secEmpty" class="sec-empty">
+      <div class="big-q">❝</div>
+      <div class="elbl">CHOOSE A QUOTE</div>
+      <button class="tap-btn" onclick="openSheet()">TAP TO START →</button>
     </div>
 
-    <!-- QUOTE IN PROGRESS -->
-    <div id="quoteInProgress" style="display:none;flex:1;flex-direction:column;justify-content:center;gap:10px;">
-      <div style="text-align:center;font-size:9px;color:var(--muted);letter-spacing:2px;font-family:SF Mono,monospace" id="tierTag"></div>
-      <div style="text-align:center;font-size:10px;color:var(--gold);letter-spacing:3px;font-family:SF Mono,monospace" id="authorTag"></div>
-      <div class="level-dots" id="levelDots" style="display:flex;gap:8px;justify-content:center;margin-bottom:4px;"></div>
-      <div class="quote-card">
-        <div class="quote-text" id="quoteText"></div>
-        <div id="quoteTranslation" style="display:none;font-size:13px;color:var(--blue-light);font-style:italic;line-height:1.6;margin-top:12px;padding-top:10px;border-top:1px solid rgba(61,142,240,0.2);"></div>
+    <!-- B: Quote in progress -->
+    <div id="secQuote" style="display:none;flex:1;flex-direction:column;justify-content:center;gap:10px">
+      <div class="tier-tag" id="tierTag"></div>
+      <div class="author-tag" id="authorTag"></div>
+      <div class="lvl-dots" id="lvlDots"></div>
+      <div class="qcard">
+        <div class="qcard-text" id="qText"></div>
+        <div class="qcard-trans" id="qTrans" style="display:none"></div>
       </div>
-      <button class="listen-again-btn" onclick="replayAudio()" style="align-self:flex-end">▶ LISTEN AGAIN</button>
+      <button class="listen-btn" onclick="replayAudio()">▶ LISTEN AGAIN</button>
     </div>
 
-    <!-- RESULT VIEW -->
-    <div id="resultView" style="display:none;flex:1;flex-direction:column;overflow-y:auto;padding-bottom:20px;">
-      <button class="listen-again-btn" onclick="replayAudio()" style="align-self:flex-end;margin-bottom:16px">▶ LISTEN AGAIN</button>
-      <div style="text-align:center;margin:16px 0;">
-        <div class="score-pct" id="scorePct" style="font-size:64px;font-weight:900;font-family:SF Mono,monospace;color:var(--orange)">—</div>
-        <div style="font-size:10px;color:var(--muted);letter-spacing:3px;font-family:SF Mono,monospace;margin-top:4px">HARMONY SCORE</div>
+    <!-- C: Result view -->
+    <div id="secResult" style="display:none;flex:1;flex-direction:column;padding-bottom:20px">
+      <button class="listen-btn" onclick="replayAudio()" style="align-self:flex-end;margin-bottom:16px">▶ LISTEN AGAIN</button>
+      <div style="text-align:center;margin:16px 0">
+        <div class="score-num" id="scoreNum" style="color:var(--orange)">—</div>
+        <div class="score-lbl">HARMONY SCORE</div>
       </div>
-      <div id="teachCard" style="display:none;background:rgba(13,20,33,0.8);border:1px solid rgba(201,164,76,0.25);border-radius:10px;padding:14px;margin:12px 0;">
-        <div style="font-size:9px;font-weight:700;color:var(--gold);letter-spacing:2px;font-family:SF Mono,monospace;margin-bottom:8px;">TEACHER</div>
-        <div class="teach-txt" id="teachTxt" style="font-size:14px;line-height:1.6;color:rgba(255,255,255,0.9);"></div>
+      <div id="teachCard" class="teach-card" style="display:none">
+        <div class="teach-lbl">TEACHER</div>
+        <div class="teach-txt" id="teachTxt"></div>
       </div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px">
         <button class="next-btn" id="nextBtn" style="display:none" onclick="nextLevel()">NEXT LEVEL →</button>
         <button class="try-btn" onclick="tryAgain()">↺ TRY AGAIN</button>
         <button class="skip-btn" onclick="nextLevel()">skip →</button>
@@ -268,497 +123,80 @@ select.inp{appearance:none;}
 
   </div>
 
-  <!-- Translation bar above controls -->
-  <div class="trans-bar" id="transBar">
-    <div class="trans-bar-text" id="transBarText"></div>
+  <!-- Translation bar -->
+  <div class="trans-bar" id="transBar" style="display:none">
+    <div class="trans-bar-txt" id="transBarTxt"></div>
   </div>
 
+  <!-- Bottom controls -->
   <div class="bot" id="bot">
-    <div id="idleMsg" style="color:var(--muted);font-size:11px;letter-spacing:1px;font-family:'SF Mono',monospace">choose a quote above to start</div>
-    <div id="playView" style="display:none;flex-direction:column;align-items:center;gap:8px">
+    <div id="phIdle" class="idle-msg">choose a quote above to start</div>
+    <div id="phPlay" style="display:none;flex-direction:column;align-items:center;gap:8px">
       <div class="spk-icon">♪</div>
-      <div class="plbl" style="color:rgba(255,149,0,0.7)">LISTENING</div>
+      <div class="phase-lbl" style="color:rgba(255,149,0,.7)">LISTENING</div>
     </div>
-    <div id="readyView" style="display:none;width:100%;flex-direction:column;align-items:center;gap:12px">
+    <div id="phReady" style="display:none;width:100%;flex-direction:column;align-items:center;gap:12px">
       <div class="spd-wrap">
         <div class="spd-lbl" id="spdLbl">1.0x</div>
-        <div class="spd-row"><span style="font-size:12px">🐢</span><input type="range" min="0.5" max="1.5" step="0.05" value="1" id="spdSlider" oninput="onSpd()"><span style="font-size:12px">🐇</span></div>
+        <div class="spd-row">
+          <span style="font-size:12px">🐢</span>
+          <input type="range" min="0.5" max="1.5" step="0.05" value="1" id="spdSlider" oninput="onSpd()">
+          <span style="font-size:12px">🐇</span>
+        </div>
       </div>
-      <button class="circle-btn green" onclick="startRec()">🎤</button>
-      <div class="plbl" style="color:var(--green)">YOUR TURN</div>
+      <button class="mic-btn" onclick="startRec()">🎤</button>
+      <div class="phase-lbl" style="color:var(--green)">YOUR TURN</div>
     </div>
-    <div id="recView" style="display:none">
-      <div class="plbl" style="color:rgba(239,68,68,0.7);margin-bottom:8px;text-align:center">RECORDING</div>
+    <div id="phRec" style="display:none">
+      <div class="phase-lbl" style="color:rgba(239,68,68,.7);margin-bottom:8px;text-align:center">RECORDING</div>
       <div class="rec-ctrl">
-        <button class="smbtn" onclick="restartRec()"><div class="smcircle">↺</div><span>RESTART</span></button>
-        <button class="circle-btn red" onclick="stopRec()">■</button>
-        <button class="smbtn" onclick="toggleMute()"><div class="smcircle" id="muteIco">🔊</div><span id="muteLbl">SOUND</span></button>
+        <button class="sm-btn" onclick="restartRec()">
+          <div class="sm-circle">↺</div><span>RESTART</span>
+        </button>
+        <button class="stop-btn" onclick="stopRec()">■</button>
+        <button class="sm-btn" onclick="toggleMute()">
+          <div class="sm-circle" id="muteIco">🔊</div>
+          <span id="muteLbl">SOUND</span>
+        </button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- QUOTES SHEET -->
-<div class="sheet-overlay" id="sheetEl">
+<div class="sheet-ov" id="sheetEl">
   <div class="sheet">
-    <div class="sheet-hdr"><h2>QUOTES</h2><button class="sheet-close" onclick="closeSheet()">✕</button></div>
-    <div id="sheetBody"><div style="padding:20px;color:var(--muted);text-align:center;font-family:'SF Mono',monospace;font-size:11px">Loading quotes...</div></div>
+    <div class="sheet-hdr">
+      <h2>QUOTES</h2>
+      <button class="sheet-close" onclick="closeSheet()">✕</button>
+    </div>
+    <div id="sheetBody">
+      <div style="padding:20px;color:var(--muted);text-align:center;font-family:'SF Mono',monospace;font-size:11px">Loading...</div>
+    </div>
   </div>
 </div>
 
 <!-- WATER DRAIN -->
-<div class="water-overlay" id="waterEl">
-  <div class="water-bg"></div>
-  <div class="q-box" id="qBox"><div class="qtext" id="qTxt"></div><div class="qauthor" id="qAuth"></div></div>
+<div class="water-ov" id="waterEl" style="display:none">
+  <div class="wq-box" id="wqBox">
+    <div class="wq-text" id="wqText"></div>
+    <div class="wq-auth" id="wqAuth"></div>
+  </div>
   <div class="water-body" id="waterBody" style="height:100%">
-    <div class="wave"><svg width="200%" height="24" viewBox="0 0 1440 24" preserveAspectRatio="none"><path d="M0,12 C180,24 360,0 540,12 C720,24 900,0 1080,12 C1260,24 1440,0 1440,12 L1440,24 L0,24 Z" fill="rgba(30,100,180,0.85)"/><path d="M1440,12 C1260,24 1080,0 900,12 C720,24 540,0 360,12 C180,24 0,0 0,12 L0,24 L1440,24 Z" fill="rgba(30,100,180,0.85)"/></svg></div>
+    <div class="wave">
+      <svg width="200%" height="24" viewBox="0 0 1440 24" preserveAspectRatio="none">
+        <path d="M0,12 C180,24 360,0 540,12 C720,24 900,0 1080,12 C1260,24 1440,0 1440,12 L1440,24 L0,24 Z" fill="rgba(30,100,180,.85)"/>
+        <path d="M1440,12 C1260,24 1080,0 900,12 C720,24 540,0 360,12 C180,24 0,0 0,12 L0,24 L1440,24 Z" fill="rgba(30,100,180,.85)"/>
+      </svg>
+    </div>
   </div>
 </div>
 
-<script>
-const API='https://coach.cubecast.app';
-const LOAD_QUOTES=[
-  {t:"If you talk to a man in his language, that goes to his heart.",a:"Nelson Mandela"},
-  {t:"The limits of my language mean the limits of my world.",a:"Wittgenstein"},
-  {t:"A different language is a different vision of life.",a:"Federico Fellini"},
-  {t:"You live a new life for every new language you speak.",a:"Czech Proverb"},
-  {t:"Knowledge of languages is the doorway to wisdom.",a:"Roger Bacon"},
-];
-
-let token=localStorage.getItem('mimio_token')||'';
-let authMode='login';
-let lang='EN';
-let speed=1.0;
-let isMuted=false;
-let attempts=0;
-let currentQuote=null;
-let currentLevel=1;
-let audioEl=null;
-let mediaRec=null;
-let recChunks=[];
-
-function show(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
-}
-
-window.onload=()=>{
-  if(token){showLogoReveal();}
-  else{show('auth');}
-};
-
-// AUTH
-function setTab(m){
-  authMode=m;
-  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&m==='login')||(i===1&&m==='register')));
-  document.getElementById('regF').style.display=m==='register'?'block':'none';
-  document.getElementById('authBtn').textContent=m==='login'?'LOGIN':'CREATE ACCOUNT';
-}
-
-async function doAuth(){
-  const email=document.getElementById('email').value;
-  const pw=document.getElementById('pw').value;
-  const err=document.getElementById('authErr');
-  err.textContent='';
-  if(!email||!pw){err.textContent='Email and password required';return;}
-  const btn=document.getElementById('authBtn');
-  btn.textContent='...';btn.disabled=true;
-  try{
-    let body={email,password:pw};
-    if(authMode==='register'){body.display_name=document.getElementById('dname').value;body.native_language=document.getElementById('native').value;}
-    const res=await fetch(`${API}/${authMode}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const data=await res.json();
-    if(data.token){
-      token=data.token;localStorage.setItem('mimio_token',token);
-      if(data.native_language)localStorage.setItem('mimio_native',data.native_language);
-      // Fetch full user profile to get native language
-      fetch(`${API}/me`,{headers:{'Authorization':`Bearer ${token}`}})
-        .then(r=>r.json())
-        .then(u=>{if(u.native_language)localStorage.setItem('mimio_native',u.native_language);})
-        .catch(()=>{});
-      showLogoReveal();
-    }else{err.textContent=data.error||'Authentication failed';}
-  }catch(e){err.textContent='Connection error';}
-  btn.textContent=authMode==='login'?'LOGIN':'CREATE ACCOUNT';btn.disabled=false;
-}
-
-function doLogout(){
-  token='';localStorage.removeItem('mimio_token');
-  window.location.reload();
-}
-
-// LOGO REVEAL
-function showLogoReveal(){
-  show('logoReveal');
-  const card1=document.getElementById('card1');
-  const card2=document.getElementById('card2');
-  const doors=document.getElementById('doorWrap');
-
-  // Start: doors open, card1 visible, card2 hidden
-  card1.classList.add('show');
-  card2.style.display='none';
-  doors.className='door-wrap open';
-
-  // Step 1: After 1.8s doors SLAM shut (fast)
-  setTimeout(()=>{
-    doors.className='door-wrap closed';
-    setTimeout(()=>spawnPetals(),200);
-  },1800);
-
-  // Step 2: After doors slam, swap cards (card1 hides, card2 shows)
-  setTimeout(()=>{
-    card1.classList.remove('show');
-    card1.style.display='none';
-    card2.style.display='block';
-    setTimeout(()=>card2.classList.add('show'),50);
-  },2400);
-
-  // Step 3: After 5s doors open slowly (hold on Mandela quote)
-  setTimeout(()=>{
-    doors.className='door-wrap open';
-  },5000);
-
-  // Step 4: Show practice UNDER logoReveal, open sheet, then fade logoReveal away
-  setTimeout(()=>{
-    // Show practice screen but keep logoReveal on top
-    document.getElementById('practice').classList.remove('hidden');
-    // Open sheet (it appears over logoReveal)
-    setTimeout(()=>{
-      openSheet();
-      // Now fade out the logoReveal
-      const lr=document.getElementById('logoReveal');
-      lr.style.transition='opacity 1s';
-      lr.style.opacity='0';
-      setTimeout(()=>{
-        lr.classList.add('hidden');
-        lr.style.opacity='';
-        lr.style.transition='';
-      },1000);
-    },400);
-  },7200);
-}
-
-function spawnPetals(){
-  const wrap=document.getElementById('petalsWrap');
-  const petals=['❄️','🌸','✦','❋','✿','❝'];
-  for(let i=0;i<20;i++){
-    setTimeout(()=>{
-      const p=document.createElement('div');p.className='petal';
-      p.textContent=petals[Math.floor(Math.random()*petals.length)];
-      p.style.left=Math.random()*100+'%';p.style.fontSize=(12+Math.random()*20)+'px';
-      p.style.animationDuration=(1+Math.random()*2)+'s';
-      wrap.appendChild(p);setTimeout(()=>p.remove(),3000);
-    },i*80);
-  }
-}
-
-// LANGUAGE
-function onLang(){
-  lang=document.getElementById('langSel').value;
-  currentQuote=null;currentLevel=1;
-  setPhase('idle');
-  document.getElementById('quoteInProgress').style.display='none';
-  document.getElementById('resultView').style.display='none';
-  document.getElementById('emptyState').style.display='flex';
-  document.getElementById('transBar').classList.remove('show');
-  openSheet();
-}
-
-// SHEET
-function openSheet(){
-  document.getElementById('sheetEl').classList.add('open');
-  loadSheetQuotes();
-}
-function closeSheet(){document.getElementById('sheetEl').classList.remove('open');}
-
-async function loadSheetQuotes(){
-  const body=document.getElementById('sheetBody');
-  body.innerHTML='<div style="padding:20px;color:var(--muted);text-align:center;font-family:SF Mono,monospace;font-size:11px">Loading quotes...</div>';
-  try{
-    const res=await fetch(`${API}/quotes/list?language=${lang}`,{headers:{'Authorization':`Bearer ${token}`}});
-    const data=await res.json();
-    if(!data.quotes?.length){
-      body.innerHTML='<div style="padding:20px;color:var(--muted);text-align:center;font-family:SF Mono,monospace;font-size:11px">No quotes yet for this language</div>';
-      return;
-    }
-    window.allQuotes=data.quotes;
-    const tiers={short:[],medium:[],long:[]};
-    data.quotes.forEach(q=>tiers[q.tier]?.push(q));
-    const tierLabels={short:'⚡ SHORT',medium:'◆ MEDIUM',long:'▲ LONG'};
-    let html='';
-    for(const [tier,quotes] of Object.entries(tiers)){
-      if(!quotes.length)continue;
-      html+=`<div class="tier-section"><div class="tier-label">${tierLabels[tier]}</div>`;
-      quotes.forEach(q=>{
-        html+=`<div class="quote-pick-card" onclick="selectQuote(${q.id})">
-          <div class="qpc-author">${q.author.toUpperCase()}</div>
-          <div class="qpc-text">${q.preview}</div>
-          <div class="qpc-meta">${q.chunk_count} levels · ${tier}</div>
-        </div>`;
-      });
-      html+='</div>';
-    }
-    body.innerHTML=html;
-  }catch(e){
-    body.innerHTML='<div style="padding:20px;color:var(--red);text-align:center;font-size:13px">Failed to load quotes</div>';
-  }
-}
-
-function selectQuote(id){
-  const q=window.allQuotes?.find(x=>x.id===id);
-  if(!q)return;
-  currentQuote=q;currentLevel=1;attempts=0;
-  // Clear stale state
-  document.getElementById('teachCard').style.display='none';
-  document.getElementById('teachTxt').textContent='';
-  document.getElementById('scorePct').textContent='—';
-  closeSheet();
-  startLevel();
-}
-
-function startLevel(){
-  if(!currentQuote)return;
-  const chunk=currentQuote.chunks[currentLevel-1];
-  if(!chunk)return;
-
-  // Reset UI — show only quoteInProgress
-  document.getElementById('emptyState').style.display='none';
-  document.getElementById('resultView').style.display='none';
-  document.getElementById('quoteInProgress').style.display='flex';
-  document.getElementById('bot').style.display='flex';
-
-  // Header
-  document.getElementById('tierTag').textContent=currentQuote.tier.toUpperCase();
-  document.getElementById('authorTag').textContent='— '+currentQuote.author;
-  document.getElementById('lvlN').textContent=currentLevel;
-
-  // Level dots
-  const dots=document.getElementById('levelDots');
-  dots.innerHTML='';
-  currentQuote.chunks.forEach((_,i)=>{
-    const d=document.createElement('div');
-    d.className='ldot'+(i<currentLevel-1?' done':i===currentLevel-1?' active':'');
-    dots.appendChild(d);
-  });
-
-  // Quote text
-  document.getElementById('quoteText').textContent=chunk.text;
-
-  // Translation — show the LAST chunk's translation (full quote in native language)
-  const lastChunk=currentQuote.chunks[currentQuote.chunks.length-1];
-  const translation=lastChunk?.translation||'';
-  const transEl=document.getElementById('quoteTranslation');
-  const transBar=document.getElementById('transBar');
-  const transBarText=document.getElementById('transBarText');
-  // Show translation in user's native language
-  const nativeLang=localStorage.getItem('mimio_native')||'EN';
-  // Use translations map if available, fall back to chunk translation
-  const translationsMap=currentQuote.translations||{};
-  const nativeTranslation=translationsMap[nativeLang]||translation||'';
-  // Show if: practicing a language that isn't their native, OR native!=EN and quote is EN
-  const shouldShow=nativeTranslation && lang!==nativeLang;
-  if(shouldShow){
-    transEl.textContent=nativeTranslation;
-    transEl.style.display='block';
-    transBarText.textContent=nativeTranslation;
-    transBar.classList.add('show');
-  }else{
-    transEl.style.display='none';
-    transBar.classList.remove('show');
-  }
-
-  // Play audio
-  playLevel();
-}
-
-function playLevel(){
-  // Use per-level audio URL if available
-  const levelKey=`audio_url_l${currentLevel}`;
-  const url=currentQuote[levelKey]||currentQuote.audio_url||'';
-  if(!url){setPhase('ready');return;}
-  setPhase('playing');
-  const fullUrl=url.startsWith('http')?url:`${API}${url}`;
-  audioEl=new Audio(fullUrl);
-  audioEl.playbackRate=speed;
-  // Per-level audio plays to natural end
-  // Fallback full audio uses timestamp
-  if(!currentQuote[levelKey]&&currentQuote.audio_url){
-    const chunk=currentQuote.chunks[currentLevel-1];
-    const endMs=chunk?.end_time_ms||0;
-    if(endMs>0){
-      audioEl.ontimeupdate=()=>{if(audioEl.currentTime>=endMs/1000){audioEl.pause();setPhase('ready');}};
-    }
-  }
-  audioEl.onended=()=>setPhase('ready');
-  audioEl.play().catch(()=>setPhase('ready'));
-}
-
-function replayAudio(){
-  if(!currentQuote)return;
-  const levelKey=`audio_url_l${currentLevel}`;
-  const url=currentQuote[levelKey]||currentQuote.audio_url||'';
-  if(!url)return;
-  if(audioEl){audioEl.pause();audioEl.currentTime=0;audioEl.play().catch(()=>{});}
-  else{playLevel();}
-}
-
-function onSpd(){
-  speed=parseFloat(document.getElementById('spdSlider').value);
-  document.getElementById('spdLbl').textContent=speed.toFixed(1)+'x';
-  if(audioEl)audioEl.playbackRate=speed;
-}
-
-// RECORDING
-async function startRec(){
-  try{
-    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    recChunks=[];mediaRec=new MediaRecorder(stream);
-    mediaRec.ondataavailable=e=>{if(e.data.size>0)recChunks.push(e.data);};
-    mediaRec.start();setPhase('recording');
-  }catch(e){alert('Microphone access required');}
-}
-function restartRec(){if(mediaRec){mediaRec.stop();mediaRec=null;}recChunks=[];startRec();}
-function toggleMute(){isMuted=!isMuted;if(audioEl)audioEl.volume=isMuted?0:1;document.getElementById('muteIco').textContent=isMuted?'🔇':'🔊';document.getElementById('muteLbl').textContent=isMuted?'MUTED':'SOUND';}
-
-async function stopRec(){
-  if(!mediaRec)return;
-  // Show water drain while analyzing
-  showWater();
-  setPhase('analyzing');
-  await new Promise(r=>{mediaRec.onstop=r;mediaRec.stop();mediaRec.stream.getTracks().forEach(t=>t.stop());});
-  const userBlob=new Blob(recChunks,{type:'audio/webm'});
-  attempts++;
-
-  // Get source audio for comparison
-  const levelKey=`audio_url_l${currentLevel}`;
-  const srcUrl=currentQuote?.[levelKey]||currentQuote?.audio_url||'';
-  const fd=new FormData();
-  fd.append('user',userBlob,'user.webm');
-  if(srcUrl){
-    try{
-      const full=srcUrl.startsWith('http')?srcUrl:`${API}${srcUrl}`;
-      const r=await fetch(full);
-      fd.append('mimio',await r.blob(),'mimio.mp3');
-    }catch(e){}
-  }
-
-  let score=50;
-  try{
-    const r=await fetch(`${API}/harmony`,{method:'POST',headers:{'Authorization':`Bearer ${token}`},body:fd});
-    const d=await r.json();
-    score=d.score||50;
-  }catch(e){}
-
-  // Score boost by attempt
-  let disp=score;
-  if(attempts===2)disp=Math.min(99,score+5);
-  if(attempts>=3)disp=Math.min(99,score+10);
-
-  hideWater();
-  showResult(disp);
-
-  // Fetch teacher feedback — only after attempt 2 or final level
-  const isFinal=currentLevel>=currentQuote?.chunks?.length;
-  if(isFinal||attempts>=2){
-    fetchFeedback(score);
-  }
-}
-
-function showResult(disp){
-  document.getElementById('emptyState').style.display='none';
-  document.getElementById('quoteInProgress').style.display='none';
-  document.getElementById('resultView').style.display='flex';
-  document.getElementById('bot').style.display='none';
-
-  const color=disp>=75?'var(--green)':disp>=50?'var(--orange)':'var(--red)';
-  const el=document.getElementById('scorePct');
-  el.textContent=disp+'%';el.style.color=color;
-
-  const isFinal=currentLevel>=currentQuote?.chunks?.length;
-  const passed=disp>=75;
-  document.getElementById('nextBtn').style.display=(passed||isFinal)?'block':'none';
-  document.getElementById('nextBtn').textContent=isFinal&&passed?'✓ COMPLETE!':'NEXT LEVEL →';
-}
-
-async function fetchFeedback(score){
-  const nat=localStorage.getItem('mimio_native')||'EN';
-  const chunk=currentQuote?.chunks[currentLevel-1];
-  try{
-    const r=await fetch(`${API}/feedback`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
-      body:JSON.stringify({
-        language:lang,
-        native_language:nat,
-        score,
-        attempt_count:attempts,
-        target_text:chunk?.text||'',
-        problem_words:[]
-      })
-    });
-    const d=await r.json();
-    if(d.feedback){
-      document.getElementById('teachTxt').textContent=d.feedback;
-      document.getElementById('teachCard').style.display='block';
-    }
-  }catch(e){}
-}
-
-function tryAgain(){
-  document.getElementById('teachCard').style.display='none';
-  document.getElementById('teachTxt').textContent='';
-  document.getElementById('resultView').style.display='none';
-  document.getElementById('bot').style.display='flex';
-  startLevel();
-}
-
-function nextLevel(){
-  attempts=0;
-  document.getElementById('teachCard').style.display='none';
-  document.getElementById('teachTxt').textContent='';
-  if(currentLevel>=currentQuote?.chunks?.length){
-    document.getElementById('resultView').style.display='none';
-    document.getElementById('bot').style.display='flex';
-    document.getElementById('quoteInProgress').style.display='none';
-    document.getElementById('emptyState').style.display='flex';
-    document.getElementById('transBar').classList.remove('show');
-    openSheet();
-    return;
-  }
-  currentLevel++;
-  document.getElementById('resultView').style.display='none';
-  document.getElementById('bot').style.display='flex';
-  startLevel();
-}
-
-// PHASES
-function setPhase(p){
-  document.getElementById('idleMsg').style.display='none';
-  document.getElementById('playView').style.display='none';
-  document.getElementById('readyView').style.display='none';
-  document.getElementById('recView').style.display='none';
-  document.getElementById('bot').style.display='flex';
-  if(p==='idle'){document.getElementById('idleMsg').style.display='block';}
-  else if(p==='playing'){document.getElementById('playView').style.display='flex';}
-  else if(p==='ready'){document.getElementById('readyView').style.display='flex';}
-  else if(p==='recording'){document.getElementById('recView').style.display='block';}
-  else if(p==='analyzing'){document.getElementById('bot').style.display='none';}
-}
-
-// WATER
-function showWater(){
-  const q=LOAD_QUOTES[Math.floor(Math.random()*LOAD_QUOTES.length)];
-  document.getElementById('qTxt').textContent=q.t;
-  document.getElementById('qAuth').textContent='— '+q.a;
-  const el=document.getElementById('waterEl');
-  el.classList.add('show');
-  document.getElementById('waterBody').style.height='100%';
-  setTimeout(()=>{document.getElementById('qBox').classList.add('show');document.getElementById('waterBody').style.height='0%';},100);
-}
-function hideWater(){
-  document.getElementById('qBox').classList.remove('show');
-  document.getElementById('waterEl').classList.remove('show');
-}
-</script>
+<script src="state.js"></script>
+<script src="ui.js"></script>
+<script src="auth.js"></script>
+<script src="intro.js"></script>
+<script src="sheet.js"></script>
+<script src="practice.js"></script>
 </body>
 </html>
