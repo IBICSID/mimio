@@ -42,7 +42,8 @@ window.addEventListener('load', () => {
   if (token) {
     const lc = parseInt(localStorage.getItem('mimio_login_count') || '0');
     localStorage.setItem('mimio_login_count', String(lc + 1));
-    showIntro();
+    document.getElementById('sLangSelect').style.display = 'flex';
+    document.getElementById('sAuth').style.display = 'none';
   } else {
     showScreen('sAuth');
   }

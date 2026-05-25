@@ -155,7 +155,7 @@ async function stopRec() {
   showResult(disp);
 
   const isFinal = currentLevel >= (currentQuote?.chunks?.length || 1);
-  if (isFinal || attempts >= 2) fetchFeedback(score);
+  if (isFinal) fetchFeedback(score);
 }
 
 function showResult(disp) {

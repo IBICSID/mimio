@@ -63,6 +63,27 @@
   <div class="petals-wrap" id="petalsWrap"></div>
 </div>
 
+
+<!-- LANGUAGE SELECT SCREEN -->
+<div id="sLangSelect" class="screen" style="display:none">
+  <div class="mtn-bg"></div>
+  <div style="position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding:40px 24px 48px">
+    <div style="text-align:center;margin-bottom:32px">
+      <h1 style="font-size:28px;font-weight:900;color:var(--gold);letter-spacing:6px">MIMIO</h1>
+      <p style="font-size:12px;color:var(--stone);letter-spacing:3px;margin-top:6px">WHAT DO YOU WANT TO LEARN TODAY?</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;align-content:center">
+      <button class="lang-card" onclick="selectLang('FR')">🇫🇷<span>French</span></button>
+      <button class="lang-card" onclick="selectLang('ES')">🇪🇸<span>Spanish</span></button>
+      <button class="lang-card" onclick="selectLang('PT')">🇧🇷<span>Portuguese</span></button>
+      <button class="lang-card" onclick="selectLang('IT')">🇮🇹<span>Italian</span></button>
+      <button class="lang-card" onclick="selectLang('RO')">🇷🇴<span>Romanian</span></button>
+      <button class="lang-card" onclick="selectLang('LA')">🏛️<span>Latin</span></button>
+      <button class="lang-card" onclick="selectLang('EN')" style="grid-column:span 2">🇬🇧<span>English</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- PRACTICE SCREEN -->
 <div id="sPractice" class="screen" style="display:none">
   <div class="mtn-bg"></div>

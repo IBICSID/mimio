@@ -53,3 +53,11 @@ async function loadQuotes() {
 }
 
 // ── PRACTICE LOGIC ────────────────────────────────────────────────
+
+function selectLang(selectedLang) {
+  lang = selectedLang;
+  document.getElementById('langSel').value = lang;
+  document.getElementById('sLangSelect').style.display = 'none';
+  document.getElementById('sPractice').style.display = 'flex';
+  openSheet();
+}
