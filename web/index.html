@@ -259,7 +259,8 @@ select.inp{appearance:none;}
       <div class="quote-card">
         <div class="quote-text" id="quoteText"></div>
       </div>
-      <button class="listen-again-btn" onclick="replayAudio()" style="align-self:flex-end">▶ LISTEN AGAIN</button>
+      <div id="quoteTranslation" class="hidden" style="padding:12px 4px 0;font-size:14px;color:var(--blue-light);font-style:italic;line-height:1.6;border-left:3px solid var(--blue);padding-left:12px;margin-top:4px;"></div>
+      <button class="listen-again-btn" onclick="replayAudio()" style="align-self:flex-end;margin-top:12px">▶ LISTEN AGAIN</button>
     </div>
 
     <!-- Analyzing -->
@@ -320,7 +321,7 @@ select.inp{appearance:none;}
 <!-- WATER -->
 <div class="water-overlay" id="waterEl">
   <div class="water-bg"></div>
-  <div class="q-box" id="qBox"><div class="qmark">"</div><div class="qtext" id="qTxt"></div><div class="qauthor" id="qAuth"></div></div>
+  <div class="q-box" id="qBox"><div class="qtext" id="qTxt"></div><div class="qauthor" id="qAuth"></div></div>
   <div class="water-body" id="waterBody" style="height:100%">
     <div class="wave"><svg width="200%" height="24" viewBox="0 0 1440 24" preserveAspectRatio="none"><path d="M0,12 C180,24 360,0 540,12 C720,24 900,0 1080,12 C1260,24 1440,0 1440,12 L1440,24 L0,24 Z" fill="rgba(30,100,180,0.85)"/><path d="M1440,12 C1260,24 1080,0 900,12 C720,24 540,0 360,12 C180,24 0,0 0,12 L0,24 L1440,24 Z" fill="rgba(30,100,180,0.85)"/></svg></div>
   </div>
@@ -351,6 +352,9 @@ let mediaRec=null;
 let recChunks=[];
 
 window.onload=()=>{
+  // Clear any stale teacher feedback from previous session
+  document.getElementById('teachTxt').textContent='';
+  document.getElementById('teachCard').classList.add('hidden');
   if(token){ showLogoReveal(); }
   else { show('auth'); }
 };
@@ -504,6 +508,17 @@ function startQuoteLevel(){
   document.getElementById('tierTag').textContent=currentQuote.tier.toUpperCase();
   document.getElementById('authorTag').textContent='— '+currentQuote.author;
   document.getElementById('lvlN').textContent=currentLevel;
+  
+  // Show full quote translation (native language) below chunk
+  const finalChunk=currentQuote.chunks[currentQuote.chunks.length-1];
+  const translation=finalChunk?.translation||currentQuote.chunks[0]?.translation||'';
+  const transEl=document.getElementById('quoteTranslation');
+  if(translation && lang !== (localStorage.getItem('mimio_native')||'EN')){
+    transEl.textContent=translation;
+    transEl.classList.remove('hidden');
+  } else {
+    transEl.classList.add('hidden');
+  }
 
   // Level dots
   const dots=document.getElementById('levelDots');
