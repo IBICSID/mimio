@@ -259,7 +259,7 @@ select.inp{appearance:none;}
     </div>
 
     <!-- Analyzing -->
-    <div id="analyzeView" class="dots-wrap hidden">
+    <div id="analyzeView" class="dots-wrap hidden" style="display:none!important">
       <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
       <div class="plbl" style="color:rgba(255,149,0,0.65)">ANALYZING</div>
     </div>
@@ -589,6 +589,7 @@ async function stopRec(){
 }
 
 function showResult(disp){
+  hideWater();
   document.getElementById('quoteInProgress').classList.add('hidden');
   document.getElementById('resultView').classList.remove('hidden');
   document.getElementById('bot').classList.add('hidden');
@@ -646,7 +647,7 @@ function setPhase(p){
   else if(p==='playing')document.getElementById('playView').classList.remove('hidden');
   else if(p==='ready')document.getElementById('readyView').classList.remove('hidden');
   else if(p==='recording')document.getElementById('recView').classList.remove('hidden');
-  else if(p==='analyzing'){document.getElementById('analyzeView').classList.remove('hidden');document.getElementById('bot').classList.add('hidden');}
+  else if(p==='analyzing'){document.getElementById('analyzeView').classList.remove('hidden');document.getElementById('bot').classList.add('hidden');showWater();}
 }
 
 // WATER
