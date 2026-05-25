@@ -408,23 +408,23 @@ function showLogoReveal(){
     setTimeout(()=>card2.classList.add('show'),50);
   },2400);
 
-  // Step 3: After 4s doors open slowly (longer hold on Mandela quote)
+  // Step 3: After 5s doors open slowly (hold on Mandela quote)
   setTimeout(()=>{
     doors.className='door-wrap open';
-  },4000);
+  },5000);
 
-  // Step 4: Fade out logoReveal, then show practice
+  // Step 4: Slow fade out, then practice
   setTimeout(()=>{
     const lr=document.getElementById('logoReveal');
-    lr.style.transition='opacity 0.5s';
+    lr.style.transition='opacity 1.2s';
     lr.style.opacity='0';
     setTimeout(()=>{
       show('practice');
       lr.style.opacity='';
       lr.style.transition='';
-      setTimeout(()=>openSheet(),400);
-    },500);
-  },6200);
+      setTimeout(()=>openSheet(),600);
+    },1200);
+  },7200);
 }
 
 function spawnPetals(){
