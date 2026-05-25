@@ -10,14 +10,12 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - name: Deploy all web files to VPS
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: root
-          key: ${{ secrets.VPS_KEY }}
-          source: "web/*"
-          target: "/var/www/mimio-web/"
-          strip_components: 1
+      - name: Deploy to VPS
+        run: |
+          echo "${{ secrets.VPS_KEY }}" > key.pem
+          chmod 600 key.pem
+          scp -i key.pem -o StrictHostKeyChecking=no \
+            web/* root@${{ secrets.VPS_HOST }}:/var/www/mimio-web/
+          rm key.pem
