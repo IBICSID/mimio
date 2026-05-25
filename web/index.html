@@ -16,8 +16,8 @@
   --green:#34C759;--red:#ef4444;--muted:#475569;
 }
 html,body{height:100%;background:var(--navy);color:white;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;overflow:hidden;}
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity 0.4s;}
-.screen.hidden{opacity:0;pointer-events:none;}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;}
+.screen.hidden{display:none;}
 .mountain-bg{position:absolute;inset:0;background-image:url('https://dev.cubecast.app/mountain_door.jpg');background-size:cover;background-position:center;filter:brightness(0.3) blur(2px);transform:scale(1.05);}
 
 /* AUTH */
@@ -41,10 +41,15 @@ select.inp{appearance:none;}
 
 /* LOGO REVEAL */
 #logoReveal{background:linear-gradient(180deg,#030510 0%,#080F20 50%,#030510 100%);justify-content:center;align-items:center;}
-.logo-center{position:relative;z-index:5;text-align:center;opacity:0;transition:opacity 1s;}
-.logo-center.show{opacity:1;}
-.logo-center h1{font-size:68px;font-weight:900;color:white;letter-spacing:14px;text-shadow:0 0 80px rgba(201,164,76,0.7);}
-.logo-center p{font-size:13px;color:var(--stone);letter-spacing:4px;margin-top:10px;opacity:0.8;}
+.reveal-card{position:relative;z-index:5;text-align:center;padding:0 36px;opacity:0;transition:opacity 1s;}
+.reveal-card.show{opacity:1;}
+#card1 h1{font-size:68px;font-weight:900;color:white;letter-spacing:14px;text-shadow:0 0 80px rgba(201,164,76,0.7);}
+#card1 p{font-size:13px;color:var(--stone);letter-spacing:4px;margin-top:10px;opacity:0.8;}
+#card2{display:none;}
+#card2.show{display:block;opacity:1;}
+.mandela-quote{font-size:19px;font-weight:300;color:rgba(255,255,255,0.92);line-height:1.8;font-style:italic;max-width:320px;margin:0 auto;text-align:center;}
+.mandela-attr{font-size:13px;color:var(--gold);letter-spacing:2px;margin-top:20px;font-family:Georgia,serif;}
+
 .door-wrap{position:absolute;inset:0;display:flex;overflow:hidden;z-index:10;}
 .door-l,.door-r{width:50%;height:100%;background-size:cover;}
 .door-l{background-image:url('https://dev.cubecast.app/door_left.jpg');background-position:right center;}
@@ -58,7 +63,6 @@ select.inp{appearance:none;}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0;}}
 
 /* PRACTICE */
-#practice{}
 .header{display:flex;align-items:center;padding:13px 16px;background:rgba(13,20,33,0.92);border-bottom:1.5px solid;border-image:linear-gradient(90deg,var(--blue),var(--gold)) 1;gap:8px;flex-shrink:0;backdrop-filter:blur(10px);position:relative;z-index:2;}
 .hbrand{flex:1;}
 .hbrand h1{font-size:18px;font-weight:900;color:var(--gold);letter-spacing:4px;}
@@ -70,61 +74,23 @@ select.inp{appearance:none;}
 .quotes-btn{padding:6px 10px;background:rgba(13,20,33,0.8);border:1px solid var(--gold);border-radius:14px;color:white;font-size:10px;cursor:pointer;font-family:'SF Mono',monospace;flex-shrink:0;}
 .logout-btn{background:none;border:none;color:var(--muted);font-size:9px;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;flex-shrink:0;}
 
-/* Quote practice area */
-.practice-area{flex:1;overflow-y:auto;padding:24px 20px;position:relative;z-index:1;display:flex;flex-direction:column;}
+.practice-area{flex:1;overflow-y:auto;padding:20px;position:relative;z-index:1;display:flex;flex-direction:column;}
+.empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muted);}
+.empty-state p{font-size:11px;font-weight:700;letter-spacing:3px;font-family:'SF Mono',monospace;}
 
 .quote-display{flex:1;display:flex;flex-direction:column;justify-content:center;}
-
-.author-tag{font-size:10px;color:var(--gold);letter-spacing:3px;font-family:'SF Mono',monospace;margin-bottom:16px;text-align:center;}
-.tier-tag{font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'SF Mono',monospace;margin-bottom:8px;text-align:center;text-transform:uppercase;}
-
-.quote-card{background:linear-gradient(135deg,rgba(26,26,62,0.9),rgba(13,27,42,0.8));border:1.5px solid rgba(201,164,76,0.4);border-radius:16px;padding:24px;position:relative;overflow:hidden;margin-bottom:16px;box-shadow:0 8px 32px rgba(0,0,0,0.5);}
-.quote-card::before{content:'"';position:absolute;top:-10px;left:16px;font-size:80px;color:rgba(201,164,76,0.1);font-family:Georgia,serif;line-height:1;}
-.quote-text{font-size:24px;font-weight:700;color:white;line-height:1.5;font-family:'SF Mono',monospace;position:relative;z-index:1;}
-.quote-text .new-word{color:var(--gold-light);animation:wordIn 0.4s ease forwards;}
-@keyframes wordIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
-
-.level-dots{display:flex;gap:8px;justify-content:center;margin-bottom:16px;}
+.author-tag{font-size:10px;color:var(--gold);letter-spacing:3px;font-family:'SF Mono',monospace;margin-bottom:8px;text-align:center;}
+.tier-tag{font-size:9px;color:var(--muted);letter-spacing:2px;font-family:'SF Mono',monospace;margin-bottom:4px;text-align:center;text-transform:uppercase;}
+.level-dots{display:flex;gap:8px;justify-content:center;margin-bottom:14px;}
 .ldot{width:8px;height:8px;border-radius:50%;background:rgba(201,164,76,0.2);transition:all 0.3s;}
 .ldot.active{background:var(--gold);transform:scale(1.3);}
 .ldot.done{background:var(--green);}
+.quote-card{background:linear-gradient(135deg,rgba(26,26,62,0.9),rgba(13,27,42,0.8));border:1.5px solid rgba(201,164,76,0.4);border-radius:16px;padding:24px;position:relative;overflow:hidden;margin-bottom:10px;box-shadow:0 8px 32px rgba(0,0,0,0.5);}
+.quote-text{font-size:22px;font-weight:700;color:white;line-height:1.5;font-family:'SF Mono',monospace;}
+.quote-translation{font-size:13px;color:var(--blue-light);font-style:italic;line-height:1.6;margin-top:12px;padding-top:10px;border-top:1px solid rgba(61,142,240,0.2);}
+.listen-again-btn{display:flex;align-items:center;gap:5px;background:none;border:1.5px solid var(--gold);border-radius:20px;padding:5px 12px;color:var(--gold);font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;align-self:flex-end;margin-top:8px;}
 
-/* Bottom controls */
-.bot{padding:16px 20px 36px;display:flex;flex-direction:column;align-items:center;gap:12px;flex-shrink:0;min-height:160px;position:relative;z-index:2;background:rgba(10,15,30,0.75);backdrop-filter:blur(10px);}
-
-.listen-again-btn{display:flex;align-items:center;gap:5px;background:none;border:1.5px solid var(--gold);border-radius:20px;padding:5px 12px;color:var(--gold);font-size:9px;font-weight:700;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;align-self:flex-end;}
-
-.circle-btn{width:72px;height:72px;border-radius:50%;border:3px solid var(--orange);background:rgba(255,149,0,0.1);color:var(--orange);font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(255,149,0,0.4);}
-.circle-btn.green{border-color:var(--green);background:rgba(52,199,89,0.1);color:var(--green);box-shadow:0 0 20px rgba(52,199,89,0.5);animation:gp 1.1s ease-in-out infinite;}
-.circle-btn.red{border-color:var(--red);background:rgba(239,68,68,0.1);color:var(--red);width:78px;height:78px;animation:rp 0.72s ease-in-out infinite;}
-@keyframes gp{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
-@keyframes rp{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
-
-.spk-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;}
-.spk-icon{font-size:40px;animation:sp 1.3s ease-in-out infinite;}
-@keyframes sp{0%,100%{transform:scale(0.88);opacity:0.7;}50%{transform:scale(1.1);opacity:1;}}
-
-.spd-wrap{width:100%;}
-.spd-lbl{font-size:10px;color:var(--orange);letter-spacing:1px;text-align:center;margin-bottom:4px;font-family:'SF Mono',monospace;}
-.spd-row{display:flex;align-items:center;gap:8px;}
-.spd-row input[type=range]{flex:1;accent-color:var(--orange);}
-.emoji{font-size:12px;}
-
-.rec-ctrl{display:flex;align-items:flex-end;gap:24px;}
-.smbtn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;}
-.smcircle{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(71,85,105,0.5);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);}
-.smbtn span{font-size:8px;color:var(--muted);letter-spacing:1px;font-family:'SF Mono',monospace;}
-
-.dots-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;justify-content:center;}
-.dots{display:flex;gap:10px;}
-.dot{width:11px;height:11px;border-radius:50%;background:var(--orange);}
-.dot:nth-child(1){animation:dp 1.14s 0s ease-in-out infinite;}
-.dot:nth-child(2){animation:dp 1.14s 0.38s ease-in-out infinite;}
-.dot:nth-child(3){animation:dp 1.14s 0.76s ease-in-out infinite;}
-@keyframes dp{0%,100%{opacity:0.18;transform:scale(0.55);}50%{opacity:1;transform:scale(1);}}
-.plbl{font-size:9px;font-weight:700;letter-spacing:3px;font-family:'SF Mono',monospace;}
-
-/* Score / feedback */
+/* Result */
 .result-wrap{padding:20px;overflow-y:auto;flex:1;}
 .score-big{text-align:center;margin:16px 0;}
 .score-pct{font-size:64px;font-weight:900;font-family:'SF Mono',monospace;line-height:1;}
@@ -137,7 +103,29 @@ select.inp{appearance:none;}
 .try-btn{padding:12px 24px;background:none;border:1.5px solid var(--gold);border-radius:22px;color:var(--gold);font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;font-family:'SF Mono',monospace;}
 .skip-btn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;font-family:'SF Mono',monospace;}
 
-/* Quotes sheet */
+/* Bottom controls */
+.trans-bar{padding:8px 20px;background:rgba(8,10,20,0.9);border-top:1px solid rgba(61,142,240,0.15);backdrop-filter:blur(10px);display:none;}
+.trans-bar.show{display:block;}
+.trans-bar-text{font-size:12px;color:var(--blue-light);font-style:italic;line-height:1.5;text-align:center;}
+.bot{padding:14px 20px 36px;display:flex;flex-direction:column;align-items:center;gap:12px;flex-shrink:0;min-height:150px;position:relative;z-index:2;background:rgba(10,15,30,0.8);backdrop-filter:blur(10px);}
+.circle-btn{width:72px;height:72px;border-radius:50%;border:3px solid var(--orange);background:rgba(255,149,0,0.1);color:var(--orange);font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 14px rgba(255,149,0,0.4);}
+.circle-btn.green{border-color:var(--green);background:rgba(52,199,89,0.1);color:var(--green);box-shadow:0 0 20px rgba(52,199,89,0.5);animation:gp 1.1s ease-in-out infinite;}
+.circle-btn.red{border-color:var(--red);background:rgba(239,68,68,0.1);color:var(--red);width:78px;height:78px;animation:rp 0.72s ease-in-out infinite;}
+@keyframes gp{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+@keyframes rp{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+.spk-icon{font-size:40px;animation:sp 1.3s ease-in-out infinite;}
+@keyframes sp{0%,100%{transform:scale(0.88);opacity:0.7;}50%{transform:scale(1.1);opacity:1;}}
+.spd-wrap{width:100%;}
+.spd-lbl{font-size:10px;color:var(--orange);letter-spacing:1px;text-align:center;margin-bottom:4px;font-family:'SF Mono',monospace;}
+.spd-row{display:flex;align-items:center;gap:8px;}
+.spd-row input[type=range]{flex:1;accent-color:var(--orange);}
+.rec-ctrl{display:flex;align-items:flex-end;gap:24px;}
+.smbtn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;}
+.smcircle{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(71,85,105,0.5);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);}
+.smbtn span{font-size:8px;color:var(--muted);letter-spacing:1px;font-family:'SF Mono',monospace;}
+.plbl{font-size:9px;font-weight:700;letter-spacing:3px;font-family:'SF Mono',monospace;}
+
+/* Sheet */
 .sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:100;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity 0.3s;}
 .sheet-overlay.open{opacity:1;pointer-events:all;}
 .sheet{width:100%;background:#060810;border-radius:20px 20px 0 0;padding-bottom:40px;transform:translateY(100%);transition:transform 0.3s ease;max-height:85vh;overflow-y:auto;border-top:1px solid rgba(201,164,76,0.3);}
@@ -145,35 +133,27 @@ select.inp{appearance:none;}
 .sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(201,164,76,0.15);position:sticky;top:0;background:#060810;z-index:2;}
 .sheet-hdr h2{font-size:20px;font-weight:700;letter-spacing:3px;color:white;}
 .sheet-close{background:none;border:none;color:white;font-size:20px;cursor:pointer;}
-
 .tier-section{padding:16px 20px 0;}
 .tier-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:3px;font-family:'SF Mono',monospace;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
 .tier-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.08);}
-
-.quote-pick-card{background:linear-gradient(135deg,rgba(20,20,50,0.95),rgba(13,20,33,0.9));border:1px solid rgba(201,164,76,0.25);border-radius:12px;padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color 0.2s,box-shadow 0.2s;}
-.quote-pick-card:active{border-color:var(--gold);box-shadow:0 0 20px rgba(201,164,76,0.2);}
+.quote-pick-card{background:linear-gradient(135deg,rgba(20,20,50,0.95),rgba(13,20,33,0.9));border:1px solid rgba(201,164,76,0.25);border-radius:12px;padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color 0.2s;}
+.quote-pick-card:active{border-color:var(--gold);}
 .qpc-author{font-size:10px;color:var(--gold);letter-spacing:2px;font-family:'SF Mono',monospace;margin-bottom:8px;}
 .qpc-text{font-size:15px;color:white;line-height:1.5;}
 .qpc-meta{font-size:10px;color:var(--muted);margin-top:8px;font-family:'SF Mono',monospace;}
 
-.skel{background:rgba(255,255,255,0.08);border-radius:5px;animation:sk 1.3s ease-in-out infinite;}
-@keyframes sk{0%,100%{opacity:1;}50%{opacity:0.4;}}
-
 /* Water drain */
-.water-overlay{position:fixed;inset:0;z-index:200;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 0.3s;}
-.water-overlay.show{opacity:1;pointer-events:all;}
+.water-overlay{position:fixed;inset:0;z-index:200;overflow:hidden;pointer-events:none;display:none;}
+.water-overlay.show{display:block;pointer-events:all;}
 .water-bg{position:absolute;inset:0;background:linear-gradient(180deg,#1a2a40 0%,#2a4060 40%,#3d5070 100%);}
 .q-box{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:88%;text-align:center;z-index:2;opacity:0;transition:opacity 1.5s;}
 .q-box.show{opacity:1;}
-.qmark{font-size:44px;color:rgba(255,255,255,0.25);line-height:1;}
 .qtext{font-size:21px;font-weight:300;color:rgba(255,255,255,0.9);line-height:1.55;margin:14px 0;font-style:italic;}
 .qauthor{font-size:14px;font-weight:500;color:var(--gold-light);}
 .water-body{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,rgba(30,100,180,0.85) 0%,rgba(15,60,130,0.95) 100%);transition:height 8s linear;z-index:3;}
 .wave{position:absolute;top:-12px;left:0;right:0;height:24px;overflow:hidden;}
 .wave svg{animation:wm 2s linear infinite;}
 @keyframes wm{from{transform:translateX(0);}to{transform:translateX(-50%);}}
-
-.hidden{display:none!important;}
 </style>
 </head>
 <body>
@@ -194,7 +174,7 @@ select.inp{appearance:none;}
       </div>
       <input class="inp" type="email" id="email" placeholder="email address">
       <input class="inp" type="password" id="pw" placeholder="password">
-      <div id="regF" class="hidden">
+      <div id="regF" style="display:none">
         <input class="inp" type="text" id="dname" placeholder="display name">
         <select class="inp" id="native">
           <option value="EN">Native: English</option>
@@ -215,11 +195,16 @@ select.inp{appearance:none;}
 
 <!-- LOGO REVEAL -->
 <div id="logoReveal" class="screen hidden">
-  <div class="logo-center" id="logoCenter">
-    <div style="font-size:15px;color:rgba(201,164,76,0.6);letter-spacing:3px;font-family:Georgia,serif;margin-bottom:20px">"</div>
-    <div style="font-size:20px;font-weight:300;color:rgba(255,255,255,0.92);line-height:1.7;font-style:italic;max-width:320px;margin:0 auto;text-align:center">If you talk to a man in a language he understands, that goes to his head. If you talk to him in his own language, that goes to his heart.</div>
-    <div style="font-size:13px;color:var(--gold);letter-spacing:2px;margin-top:16px;font-family:Georgia,serif">— Nelson Mandela</div>
-</div>
+  <!-- Card 1: shown before doors close -->
+  <div class="reveal-card" id="card1">
+    <h1>MIMIO</h1>
+    <p style="font-size:13px;color:var(--stone);letter-spacing:4px;margin-top:10px;opacity:0.8;">hear yourself, clearer</p>
+  </div>
+  <!-- Card 2: shown after doors open — hidden initially -->
+  <div class="reveal-card" id="card2">
+    <div class="mandela-quote">If you talk to a man in a language he understands, that goes to his head. If you talk to him in his own language, that goes to his heart.</div>
+    <div class="mandela-attr">— Nelson Mandela</div>
+  </div>
   <div class="door-wrap open" id="doorWrap">
     <div class="door-l"></div>
     <div class="door-r"></div>
@@ -230,7 +215,6 @@ select.inp{appearance:none;}
 <!-- PRACTICE -->
 <div id="practice" class="screen hidden">
   <div class="mountain-bg" style="filter:brightness(0.12) blur(4px);transform:scale(1.05)"></div>
-
   <div class="header">
     <div class="hbrand" style="flex:1"><h1>MIMIO</h1><p>hear yourself, clearer</p></div>
     <select class="lang-sel" id="langSel" onchange="onLang()">
@@ -244,64 +228,61 @@ select.inp{appearance:none;}
   </div>
 
   <div class="practice-area" id="practiceArea">
-    <!-- Empty state -->
-    <div id="emptyState" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muted);">
+    <div class="empty-state" id="emptyState">
       <div style="font-size:48px">❝</div>
-      <div style="font-size:11px;font-weight:700;letter-spacing:3px;font-family:'SF Mono',monospace">CHOOSE A QUOTE</div>
+      <p>CHOOSE A QUOTE</p>
       <button onclick="openSheet()" style="padding:12px 24px;background:none;border:1.5px solid var(--gold);border-radius:20px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2px;cursor:pointer;font-family:'SF Mono',monospace;margin-top:8px;">TAP TO START →</button>
     </div>
 
-    <!-- Quote in progress -->
     <div id="quoteInProgress" class="hidden quote-display">
       <div class="tier-tag" id="tierTag"></div>
       <div class="author-tag" id="authorTag"></div>
       <div class="level-dots" id="levelDots"></div>
       <div class="quote-card">
         <div class="quote-text" id="quoteText"></div>
+        <div class="quote-translation" id="quoteTranslation" style="display:none"></div>
       </div>
-      <div id="quoteTranslation" class="hidden" style="padding:12px 4px 0;font-size:14px;color:var(--blue-light);font-style:italic;line-height:1.6;border-left:3px solid var(--blue);padding-left:12px;margin-top:4px;"></div>
-      <button class="listen-again-btn" onclick="replayAudio()" style="align-self:flex-end;margin-top:12px">▶ LISTEN AGAIN</button>
+      <button class="listen-again-btn" onclick="replayAudio()">▶ LISTEN AGAIN</button>
     </div>
 
-    <!-- Analyzing -->
-    <div id="analyzeView" class="dots-wrap hidden" style="display:none!important">
-      <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-      <div class="plbl" style="color:rgba(255,149,0,0.65)">ANALYZING</div>
-    </div>
-
-    <!-- Result -->
     <div id="resultView" class="result-wrap hidden">
       <button class="listen-again-btn" onclick="replayAudio()" style="margin-bottom:12px">▶ LISTEN AGAIN</button>
       <div class="score-big">
-        <div class="score-pct" id="scorePct">78%</div>
+        <div class="score-pct" id="scorePct" style="color:var(--orange)">—</div>
         <div class="score-sub">HARMONY SCORE</div>
       </div>
-      <div class="teach-card hidden" id="teachCard">
+      <div class="teach-card" id="teachCard" style="display:none">
         <div class="teach-lbl">TEACHER</div>
         <div class="teach-txt" id="teachTxt"></div>
       </div>
       <div class="result-btns">
-        <button class="next-btn hidden" id="nextLvlBtn" onclick="nextLevel()">NEXT LEVEL →</button>
+        <button class="next-btn" id="nextBtn" style="display:none" onclick="nextLevel()">NEXT LEVEL →</button>
         <button class="try-btn" onclick="tryAgain()">↺ TRY AGAIN</button>
-        <button class="skip-btn" id="skipBtn" onclick="nextLevel()">skip →</button>
+        <button class="skip-btn" onclick="nextLevel()">skip →</button>
       </div>
     </div>
   </div>
 
-  <!-- Bottom controls -->
-  <!-- Persistent translation bar — always visible when quote active -->
-  <div id="translationBar" class="hidden" style="padding:8px 20px;background:rgba(8,10,20,0.85);border-top:1px solid rgba(61,142,240,0.2);backdrop-filter:blur(10px);">
-    <div id="translationBarText" style="font-size:13px;color:var(--blue-light);font-style:italic;line-height:1.5;text-align:center;opacity:0.85;"></div>
+  <!-- Translation bar above controls -->
+  <div class="trans-bar" id="transBar">
+    <div class="trans-bar-text" id="transBarText"></div>
   </div>
+
   <div class="bot" id="bot">
     <div id="idleMsg" style="color:var(--muted);font-size:11px;letter-spacing:1px;font-family:'SF Mono',monospace">choose a quote above to start</div>
-    <div id="playView" class="spk-wrap hidden"><div class="spk-icon">♪</div><div class="plbl" style="color:rgba(255,149,0,0.7)">LISTENING</div></div>
-    <div id="readyView" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px">
-      <div class="spd-wrap"><div class="spd-lbl" id="spdLbl">1.0x</div><div class="spd-row"><span class="emoji">🐢</span><input type="range" min="0.5" max="1.5" step="0.05" value="1" id="spdSlider" oninput="onSpd()"><span class="emoji">🐇</span></div></div>
+    <div id="playView" style="display:none;flex-direction:column;align-items:center;gap:8px">
+      <div class="spk-icon">♪</div>
+      <div class="plbl" style="color:rgba(255,149,0,0.7)">LISTENING</div>
+    </div>
+    <div id="readyView" style="display:none;width:100%;flex-direction:column;align-items:center;gap:12px">
+      <div class="spd-wrap">
+        <div class="spd-lbl" id="spdLbl">1.0x</div>
+        <div class="spd-row"><span style="font-size:12px">🐢</span><input type="range" min="0.5" max="1.5" step="0.05" value="1" id="spdSlider" oninput="onSpd()"><span style="font-size:12px">🐇</span></div>
+      </div>
       <button class="circle-btn green" onclick="startRec()">🎤</button>
       <div class="plbl" style="color:var(--green)">YOUR TURN</div>
     </div>
-    <div id="recView" class="hidden">
+    <div id="recView" style="display:none">
       <div class="plbl" style="color:rgba(239,68,68,0.7);margin-bottom:8px;text-align:center">RECORDING</div>
       <div class="rec-ctrl">
         <button class="smbtn" onclick="restartRec()"><div class="smcircle">↺</div><span>RESTART</span></button>
@@ -316,13 +297,11 @@ select.inp{appearance:none;}
 <div class="sheet-overlay" id="sheetEl">
   <div class="sheet">
     <div class="sheet-hdr"><h2>QUOTES</h2><button class="sheet-close" onclick="closeSheet()">✕</button></div>
-    <div id="sheetBody">
-      <div style="padding:20px;color:var(--muted);text-align:center;font-family:'SF Mono',monospace;font-size:11px">Loading quotes...</div>
-    </div>
+    <div id="sheetBody"><div style="padding:20px;color:var(--muted);text-align:center;font-family:'SF Mono',monospace;font-size:11px">Loading quotes...</div></div>
   </div>
 </div>
 
-<!-- WATER -->
+<!-- WATER DRAIN -->
 <div class="water-overlay" id="waterEl">
   <div class="water-bg"></div>
   <div class="q-box" id="qBox"><div class="qtext" id="qTxt"></div><div class="qauthor" id="qAuth"></div></div>
@@ -333,7 +312,7 @@ select.inp{appearance:none;}
 
 <script>
 const API='https://coach.cubecast.app';
-const QUOTES_LOADING=[
+const LOAD_QUOTES=[
   {t:"If you talk to a man in his language, that goes to his heart.",a:"Nelson Mandela"},
   {t:"The limits of my language mean the limits of my world.",a:"Wittgenstein"},
   {t:"A different language is a different vision of life.",a:"Federico Fellini"},
@@ -347,27 +326,27 @@ let lang='EN';
 let speed=1.0;
 let isMuted=false;
 let attempts=0;
-
-// Current quote state
-let currentQuote=null;  // full quote object from API
-let currentLevel=1;     // 1-4
+let currentQuote=null;
+let currentLevel=1;
 let audioEl=null;
 let mediaRec=null;
 let recChunks=[];
 
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
 window.onload=()=>{
-  // Clear any stale teacher feedback from previous session
-  document.getElementById('teachTxt').textContent='';
-  document.getElementById('teachCard').classList.add('hidden');
-  if(token){ showLogoReveal(); }
-  else { show('auth'); }
+  if(token){showLogoReveal();}
+  else{show('auth');}
 };
 
 // AUTH
 function setTab(m){
   authMode=m;
   document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&m==='login')||(i===1&&m==='register')));
-  document.getElementById('regF').classList.toggle('hidden',m==='login');
+  document.getElementById('regF').style.display=m==='register'?'block':'none';
   document.getElementById('authBtn').textContent=m==='login'?'LOGIN':'CREATE ACCOUNT';
 }
 
@@ -388,38 +367,52 @@ async function doAuth(){
       token=data.token;localStorage.setItem('mimio_token',token);
       if(data.native_language)localStorage.setItem('mimio_native',data.native_language);
       showLogoReveal();
-    } else { err.textContent=data.error||'Authentication failed'; }
+    }else{err.textContent=data.error||'Authentication failed';}
   }catch(e){err.textContent='Connection error';}
   btn.textContent=authMode==='login'?'LOGIN':'CREATE ACCOUNT';btn.disabled=false;
 }
 
 function doLogout(){
   token='';localStorage.removeItem('mimio_token');
-  localStorage.removeItem('mimio_onboarded');
   window.location.reload();
 }
 
 // LOGO REVEAL
 function showLogoReveal(){
   show('logoReveal');
-  const logo=document.getElementById('logoCenter');
+  const card1=document.getElementById('card1');
+  const card2=document.getElementById('card2');
   const doors=document.getElementById('doorWrap');
+
+  // Start: doors open, card1 visible, card2 hidden
+  card1.classList.add('show');
+  card2.style.display='none';
   doors.className='door-wrap open';
-  setTimeout(()=>logo.classList.add('show'),300);
-  setTimeout(()=>{doors.className='door-wrap closed';setTimeout(()=>spawnPetals(),200);},1800);
+
+  // Step 1: After 1.8s doors SLAM shut (fast)
+  setTimeout(()=>{
+    doors.className='door-wrap closed';
+    setTimeout(()=>spawnPetals(),200);
+  },1800);
+
+  // Step 2: After doors slam, swap cards (card1 hides, card2 shows)
+  setTimeout(()=>{
+    card1.classList.remove('show');
+    card1.style.display='none';
+    card2.style.display='block';
+    setTimeout(()=>card2.classList.add('show'),50);
+  },2400);
+
+  // Step 3: After 3.5s doors open slowly
   setTimeout(()=>{
     doors.className='door-wrap open';
-    // Swap to Mandela quote card after doors start opening
-    setTimeout(()=>{
-      document.getElementById('logoCenter').classList.add('hidden');
-      document.getElementById('mandalaCard').classList.remove('hidden');
-      document.getElementById('mandalaCard').classList.add('show');
-    }, 600);
-  },3200);
+  },3500);
+
+  // Step 4: After doors fully open, go to practice
   setTimeout(()=>{
     show('practice');
-    setTimeout(()=>openSheet(), 300);
-  },5800);
+    setTimeout(()=>openSheet(),400);
+  },5500);
 }
 
 function spawnPetals(){
@@ -436,21 +429,19 @@ function spawnPetals(){
   }
 }
 
-function show(id){
-  document.querySelectorAll('.screen').forEach(s=>{s.classList.add('hidden');s.style.transform='';s.style.transition='';});
-  document.getElementById(id).classList.remove('hidden');
-}
-
 // LANGUAGE
 function onLang(){
   lang=document.getElementById('langSel').value;
-  currentQuote=null;currentLevel=1;setPhase('idle');
+  currentQuote=null;currentLevel=1;
+  setPhase('idle');
   document.getElementById('quoteInProgress').classList.add('hidden');
   document.getElementById('emptyState').classList.remove('hidden');
-  loadSheetQuotes();
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('transBar').classList.remove('show');
+  openSheet();
 }
 
-// QUOTES SHEET
+// SHEET
 function openSheet(){
   document.getElementById('sheetEl').classList.add('open');
   loadSheetQuotes();
@@ -461,18 +452,17 @@ async function loadSheetQuotes(){
   const body=document.getElementById('sheetBody');
   body.innerHTML='<div style="padding:20px;color:var(--muted);text-align:center;font-family:SF Mono,monospace;font-size:11px">Loading quotes...</div>';
   try{
-    const res=await fetch(`${API}/quotes/list?language=${lang}&include_audio=1`,{headers:{'Authorization':`Bearer ${token}`}});
+    const res=await fetch(`${API}/quotes/list?language=${lang}`,{headers:{'Authorization':`Bearer ${token}`}});
     const data=await res.json();
     if(!data.quotes?.length){
       body.innerHTML='<div style="padding:20px;color:var(--muted);text-align:center;font-family:SF Mono,monospace;font-size:11px">No quotes yet for this language</div>';
       return;
     }
-    // Group by tier
+    window.allQuotes=data.quotes;
     const tiers={short:[],medium:[],long:[]};
     data.quotes.forEach(q=>tiers[q.tier]?.push(q));
-    
-    let html='';
     const tierLabels={short:'⚡ SHORT',medium:'◆ MEDIUM',long:'▲ LONG'};
+    let html='';
     for(const [tier,quotes] of Object.entries(tiers)){
       if(!quotes.length)continue;
       html+=`<div class="tier-section"><div class="tier-label">${tierLabels[tier]}</div>`;
@@ -486,8 +476,6 @@ async function loadSheetQuotes(){
       html+='</div>';
     }
     body.innerHTML=html;
-    // Store quotes for lookup
-    window.allQuotes=data.quotes;
   }catch(e){
     body.innerHTML='<div style="padding:20px;color:var(--red);text-align:center;font-size:13px">Failed to load quotes</div>';
   }
@@ -497,44 +485,29 @@ function selectQuote(id){
   const q=window.allQuotes?.find(x=>x.id===id);
   if(!q)return;
   currentQuote=q;currentLevel=1;attempts=0;
-  // Clear stale teacher feedback
+  // Clear stale state
+  document.getElementById('teachCard').style.display='none';
   document.getElementById('teachTxt').textContent='';
-  document.getElementById('teachCard').classList.add('hidden');
+  document.getElementById('scorePct').textContent='—';
   closeSheet();
-  startQuoteLevel();
+  startLevel();
 }
 
-function startQuoteLevel(){
+function startLevel(){
   if(!currentQuote)return;
   const chunk=currentQuote.chunks[currentLevel-1];
   if(!chunk)return;
 
-  // Show quote display
+  // Reset UI
   document.getElementById('emptyState').classList.add('hidden');
   document.getElementById('resultView').classList.add('hidden');
-  document.getElementById('analyzeView').classList.add('hidden');
   document.getElementById('quoteInProgress').classList.remove('hidden');
+  document.getElementById('bot').style.display='flex';
 
-  // Update UI
+  // Header
   document.getElementById('tierTag').textContent=currentQuote.tier.toUpperCase();
   document.getElementById('authorTag').textContent='— '+currentQuote.author;
   document.getElementById('lvlN').textContent=currentLevel;
-  
-  // Show full quote translation in persistent bar above controls
-  const finalChunk=currentQuote.chunks[currentQuote.chunks.length-1];
-  const translation=finalChunk?.translation||currentQuote.chunks[0]?.translation||'';
-  const transBar=document.getElementById('translationBar');
-  const transBarText=document.getElementById('translationBarText');
-  const transEl=document.getElementById('quoteTranslation');
-  if(translation){
-    transBarText.textContent=translation;
-    transBar.classList.remove('hidden');
-    // Also show below quote card
-    if(transEl){transEl.textContent=translation;transEl.classList.remove('hidden');}
-  } else {
-    transBar.classList.add('hidden');
-    if(transEl)transEl.classList.add('hidden');
-  }
 
   // Level dots
   const dots=document.getElementById('levelDots');
@@ -545,63 +518,65 @@ function startQuoteLevel(){
     dots.appendChild(d);
   });
 
-  // Quote text — animate new words
-  renderQuoteText(chunk.text, currentLevel);
+  // Quote text
+  document.getElementById('quoteText').textContent=chunk.text;
+
+  // Translation — show the LAST chunk's translation (full quote in native language)
+  const lastChunk=currentQuote.chunks[currentQuote.chunks.length-1];
+  const translation=lastChunk?.translation||'';
+  const transEl=document.getElementById('quoteTranslation');
+  const transBar=document.getElementById('transBar');
+  const transBarText=document.getElementById('transBarText');
+  if(translation){
+    transEl.textContent=translation;
+    transEl.style.display='block';
+    transBarText.textContent=translation;
+    transBar.classList.add('show');
+  }else{
+    transEl.style.display='none';
+    transBar.classList.remove('show');
+  }
 
   // Play audio
-  playAudioToEnd();
+  playLevel();
 }
 
-function renderQuoteText(text, level){
-  const el=document.getElementById('quoteText');
-  if(level===1){
-    el.textContent=text;
-  } else {
-    // Show previous text normal, new words highlighted
-    const prev=currentQuote.chunks[level-2]?.text||'';
-    const newPart=text.slice(prev.length).trim();
-    el.innerHTML=prev+' <span class="new-word">'+newPart+'</span>';
-  }
-}
-
-function playAudioToEnd(){
-  // Use per-level audio URL if available, fall back to timestamp slicing
-  const levelKey = `audio_url_l${currentLevel}`;
-  const levelUrl = currentQuote?.[levelKey] || currentQuote?.audio_url;
-  if(!levelUrl){setPhase('ready');return;}
+function playLevel(){
+  // Use per-level audio URL if available
+  const levelKey=`audio_url_l${currentLevel}`;
+  const url=currentQuote[levelKey]||currentQuote.audio_url||'';
+  if(!url){setPhase('ready');return;}
   setPhase('playing');
-  const url=levelUrl.startsWith('http')?levelUrl:`${API}${levelUrl}`;
-  audioEl=new Audio(url);audioEl.playbackRate=speed;
-  // If using per-level audio, play to end. If fallback, use timestamp.
-  const usingPerLevel = !!currentQuote?.[levelKey];
-  if(!usingPerLevel){
+  const fullUrl=url.startsWith('http')?url:`${API}${url}`;
+  audioEl=new Audio(fullUrl);
+  audioEl.playbackRate=speed;
+  // Per-level audio plays to natural end
+  // Fallback full audio uses timestamp
+  if(!currentQuote[levelKey]&&currentQuote.audio_url){
     const chunk=currentQuote.chunks[currentLevel-1];
     const endMs=chunk?.end_time_ms||0;
-    const endSec=endMs/1000;
-    audioEl.ontimeupdate=()=>{if(endSec>0&&audioEl.currentTime>=endSec){audioEl.pause();setPhase('ready');}};
+    if(endMs>0){
+      audioEl.ontimeupdate=()=>{if(audioEl.currentTime>=endMs/1000){audioEl.pause();setPhase('ready');}};
+    }
   }
   audioEl.onended=()=>setPhase('ready');
   audioEl.play().catch(()=>setPhase('ready'));
 }
 
 function replayAudio(){
+  if(!currentQuote)return;
   const levelKey=`audio_url_l${currentLevel}`;
-  const levelUrl=currentQuote?.[levelKey]||currentQuote?.audio_url;
-  if(!audioEl&&levelUrl){playAudioToEnd();return;}
-  if(!audioEl)return;
-  const usingPerLevel=!!currentQuote?.[levelKey];
-  audioEl.currentTime=0;audioEl.playbackRate=speed;
-  if(!usingPerLevel){
-    const chunk=currentQuote?.chunks[currentLevel-1];
-    const endMs=chunk?.end_time_ms||0;
-    audioEl.ontimeupdate=()=>{if(endMs>0&&audioEl.currentTime>=endMs/1000)audioEl.pause();};
-  } else {
-    audioEl.ontimeupdate=null;
-  }
-  audioEl.play().catch(()=>{});
+  const url=currentQuote[levelKey]||currentQuote.audio_url||'';
+  if(!url)return;
+  if(audioEl){audioEl.pause();audioEl.currentTime=0;audioEl.play().catch(()=>{});}
+  else{playLevel();}
 }
 
-function onSpd(){speed=parseFloat(document.getElementById('spdSlider').value);document.getElementById('spdLbl').textContent=speed.toFixed(1)+'x';if(audioEl)audioEl.playbackRate=speed;}
+function onSpd(){
+  speed=parseFloat(document.getElementById('spdSlider').value);
+  document.getElementById('spdLbl').textContent=speed.toFixed(1)+'x';
+  if(audioEl)audioEl.playbackRate=speed;
+}
 
 // RECORDING
 async function startRec(){
@@ -617,105 +592,142 @@ function toggleMute(){isMuted=!isMuted;if(audioEl)audioEl.volume=isMuted?0:1;doc
 
 async function stopRec(){
   if(!mediaRec)return;
+  // Show water drain while analyzing
+  showWater();
   setPhase('analyzing');
   await new Promise(r=>{mediaRec.onstop=r;mediaRec.stop();mediaRec.stream.getTracks().forEach(t=>t.stop());});
   const userBlob=new Blob(recChunks,{type:'audio/webm'});
   attempts++;
+
+  // Get source audio for comparison
+  const levelKey=`audio_url_l${currentLevel}`;
+  const srcUrl=currentQuote?.[levelKey]||currentQuote?.audio_url||'';
   const fd=new FormData();
   fd.append('user',userBlob,'user.webm');
-  if(currentQuote?.audio_url){
+  if(srcUrl){
     try{
-      const url=currentQuote.audio_url.startsWith('http')?currentQuote.audio_url:`${API}${currentQuote.audio_url}`;
-      const r=await fetch(url);fd.append('mimio',await r.blob(),'mimio.mp3');
+      const full=srcUrl.startsWith('http')?srcUrl:`${API}${srcUrl}`;
+      const r=await fetch(full);
+      fd.append('mimio',await r.blob(),'mimio.mp3');
     }catch(e){}
   }
+
   let score=50;
-  try{const r=await fetch(`${API}/harmony`,{method:'POST',headers:{'Authorization':`Bearer ${token}`},body:fd});const d=await r.json();score=d.score||50;}catch(e){}
-  
-  // Score boosting by attempt
+  try{
+    const r=await fetch(`${API}/harmony`,{method:'POST',headers:{'Authorization':`Bearer ${token}`},body:fd});
+    const d=await r.json();
+    score=d.score||50;
+  }catch(e){}
+
+  // Score boost by attempt
   let disp=score;
   if(attempts===2)disp=Math.min(99,score+5);
   if(attempts>=3)disp=Math.min(99,score+10);
-  
+
+  hideWater();
   showResult(disp);
-  
-  // Only show teacher feedback on final level or after 3 attempts
-  const isFinalLevel=currentLevel>=currentQuote?.chunks?.length;
-  if(isFinalLevel||attempts>=2) fetchFeedback(score);
+
+  // Fetch teacher feedback — only after attempt 2 or final level
+  const isFinal=currentLevel>=currentQuote?.chunks?.length;
+  if(isFinal||attempts>=2){
+    fetchFeedback(score);
+  }
 }
 
 function showResult(disp){
-  hideWater();
   document.getElementById('quoteInProgress').classList.add('hidden');
   document.getElementById('resultView').classList.remove('hidden');
-  document.getElementById('bot').classList.add('hidden');
+  document.getElementById('bot').style.display='none';
 
   const color=disp>=75?'var(--green)':disp>=50?'var(--orange)':'var(--red)';
   const el=document.getElementById('scorePct');
   el.textContent=disp+'%';el.style.color=color;
 
-  const isFinalLevel=currentLevel>=currentQuote?.chunks?.length;
-  document.getElementById('nextLvlBtn').classList.toggle('hidden',disp<75&&!isFinalLevel);
-  document.getElementById('nextLvlBtn').textContent=isFinalLevel&&disp>=75?'✓ COMPLETE!':'NEXT LEVEL →';
-  document.getElementById('skipBtn').classList.remove('hidden');
+  const isFinal=currentLevel>=currentQuote?.chunks?.length;
+  const passed=disp>=75;
+  document.getElementById('nextBtn').style.display=(passed||isFinal)?'block':'none';
+  document.getElementById('nextBtn').textContent=isFinal&&passed?'✓ COMPLETE!':'NEXT LEVEL →';
 }
 
 async function fetchFeedback(score){
   const nat=localStorage.getItem('mimio_native')||'EN';
+  const chunk=currentQuote?.chunks[currentLevel-1];
   try{
-    const r=await fetch(`${API}/feedback`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({language:lang,native_language:nat,score,attempt_count:attempts,problem_words:[]})});
+    const r=await fetch(`${API}/feedback`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body:JSON.stringify({
+        language:lang,
+        native_language:nat,
+        score,
+        attempt_count:attempts,
+        target_text:chunk?.text||'',
+        problem_words:[]
+      })
+    });
     const d=await r.json();
-    if(d.feedback){document.getElementById('teachTxt').textContent=d.feedback;document.getElementById('teachCard').classList.remove('hidden');}
+    if(d.feedback){
+      document.getElementById('teachTxt').textContent=d.feedback;
+      document.getElementById('teachCard').style.display='block';
+    }
   }catch(e){}
 }
 
 function tryAgain(){
-  document.getElementById('teachCard').classList.add('hidden');
+  document.getElementById('teachCard').style.display='none';
+  document.getElementById('teachTxt').textContent='';
   document.getElementById('resultView').classList.add('hidden');
-  document.getElementById('bot').classList.remove('hidden');
-  startQuoteLevel();
+  document.getElementById('bot').style.display='flex';
+  startLevel();
 }
 
 function nextLevel(){
   attempts=0;
-  document.getElementById('teachCard').classList.add('hidden');
+  document.getElementById('teachCard').style.display='none';
+  document.getElementById('teachTxt').textContent='';
   if(currentLevel>=currentQuote?.chunks?.length){
-    // Quote complete — show sheet to pick next
     document.getElementById('resultView').classList.add('hidden');
-    document.getElementById('bot').classList.remove('hidden');
+    document.getElementById('bot').style.display='flex';
     document.getElementById('quoteInProgress').classList.add('hidden');
     document.getElementById('emptyState').classList.remove('hidden');
+    document.getElementById('transBar').classList.remove('show');
     openSheet();
     return;
   }
   currentLevel++;
   document.getElementById('resultView').classList.add('hidden');
-  document.getElementById('bot').classList.remove('hidden');
-  startQuoteLevel();
+  document.getElementById('bot').style.display='flex';
+  startLevel();
 }
 
 // PHASES
 function setPhase(p){
-  ['idleMsg','playView','readyView','recView','analyzeView'].forEach(id=>document.getElementById(id)?.classList.add('hidden'));
-  document.getElementById('bot').classList.remove('hidden');
-  document.getElementById('analyzeView').classList.add('hidden');
-  if(p==='idle')document.getElementById('idleMsg').classList.remove('hidden');
-  else if(p==='playing')document.getElementById('playView').classList.remove('hidden');
-  else if(p==='ready')document.getElementById('readyView').classList.remove('hidden');
-  else if(p==='recording')document.getElementById('recView').classList.remove('hidden');
-  else if(p==='analyzing'){document.getElementById('analyzeView').classList.remove('hidden');document.getElementById('bot').classList.add('hidden');showWater();}
+  document.getElementById('idleMsg').style.display='none';
+  document.getElementById('playView').style.display='none';
+  document.getElementById('readyView').style.display='none';
+  document.getElementById('recView').style.display='none';
+  document.getElementById('bot').style.display='flex';
+  if(p==='idle'){document.getElementById('idleMsg').style.display='block';}
+  else if(p==='playing'){document.getElementById('playView').style.display='flex';}
+  else if(p==='ready'){document.getElementById('readyView').style.display='flex';}
+  else if(p==='recording'){document.getElementById('recView').style.display='block';}
+  else if(p==='analyzing'){document.getElementById('bot').style.display='none';}
 }
 
 // WATER
 function showWater(){
-  const q=QUOTES_LOADING[Math.floor(Math.random()*QUOTES_LOADING.length)];
-  document.getElementById('qTxt').textContent=q.t;document.getElementById('qAuth').textContent='— '+q.a;
-  const el=document.getElementById('waterEl');el.classList.add('show');
+  const q=LOAD_QUOTES[Math.floor(Math.random()*LOAD_QUOTES.length)];
+  document.getElementById('qTxt').textContent=q.t;
+  document.getElementById('qAuth').textContent='— '+q.a;
+  const el=document.getElementById('waterEl');
+  el.classList.add('show');
   document.getElementById('waterBody').style.height='100%';
   setTimeout(()=>{document.getElementById('qBox').classList.add('show');document.getElementById('waterBody').style.height='0%';},100);
-  setTimeout(()=>hideWater(),8100);
 }
-function hideWater(){document.getElementById('qBox').classList.remove('show');setTimeout(()=>document.getElementById('waterEl').classList.remove('show'),500);}
+function hideWater(){
+  document.getElementById('qBox').classList.remove('show');
+  document.getElementById('waterEl').classList.remove('show');
+}
 </script>
 </body>
 </html>
