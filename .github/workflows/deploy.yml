@@ -12,7 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Deploy to VPS
+      - name: Test SSH connection
+        run: |
+          echo "${{ secrets.VPS_KEY }}" > key.pem
+          chmod 600 key.pem
+          ssh -i key.pem -o StrictHostKeyChecking=no \
+            root@${{ secrets.VPS_HOST }} "echo SSH_OK"
+          rm key.pem
+
+      - name: Deploy files
         run: |
           echo "${{ secrets.VPS_KEY }}" > key.pem
           chmod 600 key.pem
