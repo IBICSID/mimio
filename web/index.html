@@ -134,6 +134,7 @@
       <div id="teachCard" class="teach-card" style="display:none">
         <div class="teach-lbl">TEACHER</div>
         <div class="teach-txt" id="teachTxt"></div>
+        <button class="share-btn" onclick="shareResult()">↗ SHARE MY SCORE</button>
       </div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px">
         <button class="next-btn" id="nextBtn" style="display:none" onclick="nextLevel()">NEXT LEVEL →</button>
@@ -175,10 +176,7 @@
           <div class="sm-circle">↺</div><span>RESTART</span>
         </button>
         <button class="stop-btn" onclick="stopRec()">■</button>
-        <button class="sm-btn" onclick="toggleMute()">
-          <div class="sm-circle" id="muteIco">🔊</div>
-          <span id="muteLbl">SOUND</span>
-        </button>
+
       </div>
     </div>
   </div>

@@ -49,3 +49,16 @@ function hideWater() {
   document.getElementById('wqBox').classList.remove('show');
   document.getElementById('waterEl').style.display = 'none';
 }
+
+function shareResult() {
+  const score = document.getElementById('scoreNum').textContent;
+  const lang = document.getElementById('langSel').value;
+  const langNames = {EN:'English',FR:'French',ES:'Spanish',PT:'Portuguese',IT:'Italian',RO:'Romanian',LA:'Latin'};
+  const text = `I just scored ${score} practicing ${langNames[lang]||lang} on Mimio! 🎤`;
+  if (navigator.share) {
+    navigator.share({title:'MIMIO', text, url:'https://mymimio.app'});
+  } else {
+    navigator.clipboard.writeText(text + ' https://mymimio.app');
+    alert('Copied to clipboard!');
+  }
+}
