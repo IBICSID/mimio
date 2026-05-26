@@ -78,14 +78,14 @@ async function appendScripts(body) {
     });
     const d = await r.json();
     if (!d.scripts?.length) return;
-    let html = '<div class="scripts-section">';
+    let html = '<div class="tier-sec">';
 
     d.scripts.forEach(s => {
-      const trans = s.translation ? `<div class="qcard-trans" style="margin-top:8px;padding-top:8px">${s.translation}</div>` : '';
+      const trans = s.translation ? `<div class="qpick-text" style="color:var(--blue-light);font-style:italic;font-size:13px;margin-top:6px">${s.translation}</div>` : '';
       if (unlocked) {
         html += `<div class="qpick"><div class="qpick-text">${s.preview}</div>${trans}<div class="qpick-meta">${s.sentence_count} sentences</div></div>`;
       } else {
-        html += `<div class="qpick" style="opacity:.5;pointer-events:none"><div class="qpick-text" style="color:#aaa">${s.preview}</div>${trans}<div class="qpick-meta">${s.sentence_count} sentences</div></div>`;
+        html += `<div class="qpick" style="opacity:.45;pointer-events:none"><div class="qpick-text">${s.preview}</div>${trans}<div class="qpick-meta">${s.sentence_count} sentences</div></div>`;
       }
     });
     html += '</div>';
