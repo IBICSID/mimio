@@ -157,11 +157,7 @@ async function stopRec() {
   const isFinal = currentLevel >= (currentQuote?.chunks?.length || 1);
   if (isFinal) {
     fetchFeedback(score);
-    const done = JSON.parse(localStorage.getItem('mimio_done') || '[]');
-    if (currentQuote && !done.includes(currentQuote.id)) {
-      done.push(currentQuote.id);
-      localStorage.setItem('mimio_done', JSON.stringify(done));
-    }
+    if (currentQuote) markQuoteDone(currentQuote.id);
   }
 }
 
@@ -176,6 +172,8 @@ function showResult(disp) {
   const nb = document.getElementById('nextBtn');
   nb.style.display = (passed || isFinal) ? 'block' : 'none';
   nb.textContent = isFinal ? (passed ? '✓ COMPLETE!' : 'FINISH') : 'NEXT LEVEL →';
+  const skipBtn = document.getElementById('skipBtn');
+  if (skipBtn) skipBtn.style.display = isFinal ? 'none' : 'block';
 }
 
 async function fetchFeedback(score) {

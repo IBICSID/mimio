@@ -43,8 +43,48 @@ window.addEventListener('load', () => {
     const lc = parseInt(localStorage.getItem('mimio_login_count') || '0');
     localStorage.setItem('mimio_login_count', String(lc + 1));
     document.getElementById('sLangSelect').style.display = 'flex';
+    loadProgress();
     document.getElementById('sAuth').style.display = 'none';
   } else {
     showScreen('sAuth');
   }
 });
+
+// ── PROGRESS ──────────────────────────────────────────
+async function loadProgress() {
+  try {
+    const r = await fetch(`${API}/progress`, {
+      headers: {'Authorization': `Bearer ${token}`}
+    });
+    const d = await r.json();
+    if (d.completed) {
+      localStorage.setItem('mimio_done_server', JSON.stringify(d.completed));
+    }
+  } catch(e) {}
+}
+
+function getDoneLang(language) {
+  try {
+    const all = JSON.parse(localStorage.getItem('mimio_done_server') || '{}');
+    return all[language] || [];
+  } catch(e) { return []; }
+}
+
+async function markQuoteDone(quoteId) {
+  try {
+    const r = await fetch(`${API}/progress/complete`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Authorization': `Bearer ${token}`},
+      body: JSON.stringify({language: lang, quote_id: quoteId})
+    });
+    const d = await r.json();
+    if (d.completed) localStorage.setItem('mimio_done_server', JSON.stringify(d.completed));
+  } catch(e) {}
+}
+
+let _progressLoaded = false;
+async function ensureProgress() {
+  if (_progressLoaded) return;
+  await loadProgress();
+  _progressLoaded = true;
+}

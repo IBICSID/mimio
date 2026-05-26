@@ -109,7 +109,7 @@
     <div id="secEmpty" class="sec-empty">
       <div class="big-q">❝</div>
       <div class="elbl">CHOOSE A QUOTE</div>
-      <button class="tap-btn" onclick="openSheet()">TAP TO START →</button>
+
     </div>
 
     <!-- B: Quote in progress -->
@@ -139,7 +139,8 @@
       <div style="display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:16px">
         <button class="next-btn" id="nextBtn" style="display:none" onclick="nextLevel()">NEXT LEVEL →</button>
         <button class="try-btn" onclick="tryAgain()">↺ TRY AGAIN</button>
-        <button class="skip-btn" onclick="nextLevel()">skip →</button>
+        <button class="skip-btn" id="skipBtn" onclick="nextLevel()">skip →</button>
+
       </div>
     </div>
 
@@ -172,9 +173,7 @@
     <div id="phRec" style="display:none">
       <div class="phase-lbl" style="color:rgba(239,68,68,.7);margin-bottom:8px;text-align:center">RECORDING</div>
       <div class="rec-ctrl">
-        <button class="sm-btn" onclick="restartRec()">
-          <div class="sm-circle">↺</div><span>RESTART</span>
-        </button>
+
         <button class="stop-btn" onclick="stopRec()">■</button>
 
       </div>
