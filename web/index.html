@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0A0F1E">
+<link rel="manifest" href="/manifest.json">
 <title>MIMIO — hear yourself, clearer</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -210,6 +211,7 @@
   </div>
 </div>
 
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
 <script src="state.js"></script>
 <script src="ui.js"></script>
 <script src="auth.js"></script>
